@@ -26,6 +26,10 @@ if (session_status() === PHP_SESSION_NONE) {
   <script type="text/javascript" src="assets/easyui/js/jquery.easyui.min.js"></script>
   <script type="text/javascript" src="assets/easyui/filter/datagrid-filter.js"></script>
   <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://cdn.jsdelivr.net/npm/select2-bootstrap-5-theme@1.3.0/dist/select2-bootstrap-5-theme.min.css"
+    rel="stylesheet">
+
 
   <style>
     .bd-placeholder-img {
@@ -125,6 +129,22 @@ if (session_status() === PHP_SESSION_NONE) {
     .navbar {
       background-color: black !important;
     }
+    .version-sistema {
+        font-size: 11px;
+        color: #adb5bd;
+        text-align: center;
+        padding: 12px 8px;
+        letter-spacing: 0.4px;
+    }
+
+    .version-sistema span {
+        display: inline-block;
+        background-color: rgba(255, 255, 255, 0.10);
+        color: #ffffff;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-weight: 600;
+    }
   </style>
 </head>
 
@@ -152,7 +172,8 @@ if (session_status() === PHP_SESSION_NONE) {
           <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Gestionar Registros</a>
           <ul class="dropdown-menu">
             <li><a class="dropdown-item" href="index.php?c=paginas&m=gestion_empleados">Empleados</a></li>
-            <li><a class="dropdown-item" href="index.php?c=paginas&m=gestion_cambios">Cambios de Empresa</a></li>
+            <li><a class="dropdown-item" href="index.php?c=paginas&m=gestion_cambios">Cambios</a></li>
+            <li><a class="dropdown-item" href="index.php?c=paginas&m=gestor_asistencia">Horas Extras</a></li>
             <?php if ($_SESSION['user_type'] == 1): ?>
               <li><a class="dropdown-item" href="index.php?c=paginas&m=gestion_usuarios">Usuarios</a></li>
             <?php endif; ?>
@@ -162,9 +183,30 @@ if (session_status() === PHP_SESSION_NONE) {
         <li class="nav-item">
           <a class="nav-link" href="index.php?c=paginas&m=solicitud_vacaciones">Generar Constancias</a>
         </li>
+         <?php if ($_SESSION['user_type'] <= 3): ?>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Encuestas</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="index.php?c=paginas&m=clima_laboral">Clima Laboral</a></li>
+              </ul>
+            </li>
+          <?php endif; ?>
+           <?php if ($_SESSION['user_type'] <= 3): ?>
+            <li class="nav-item dropdown">
+              <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown">Normas</a>
+              <ul class="dropdown-menu">
+                <li><a class="dropdown-item" href="index.php?c=paginas&m=norma_035">Norma-035</a></li>
+                <li><a class="dropdown-item" href="index.php?c=paginas&m=gestionar_norma_035">Gestion Norma-035</a></li>
+              </ul>
+            </li>
+          <?php endif; ?>
       </ul>
 
       <a class="nav-link text-white" href="index.php?c=paginas&m=logout">Cerrar sesión</a>
+      <div class="version-sistema mt-auto">
+          Ultima Actualización<br>
+          <span>Versión 5.1.0</span>
+      </div>
     </div>
 
     <!-- Menú lateral solo en móviles -->
@@ -178,7 +220,7 @@ if (session_status() === PHP_SESSION_NONE) {
 
         <?php if ($_SESSION['user_type'] <= 3): ?>
           <a class="nav-link text-white mb-3" href="index.php?c=paginas&m=gestion_empleados">Empleados</a>
-          <a class="nav-link text-white mb-3" href="index.php?c=paginas&m=gestion_cambios">Cambios de Empresa</a>
+          <a class="nav-link text-white mb-3" href="index.php?c=paginas&m=gestion_cambios">Cambios</a>
         <?php endif; ?>
 
         <?php if ($_SESSION['user_type'] == 1 || $_SESSION['user_type'] == 2): ?>
@@ -186,8 +228,12 @@ if (session_status() === PHP_SESSION_NONE) {
           <a class="nav-link text-white mb-3" href="index.php?c=paginas&m=solicitud_vacaciones">Generar Constancias</a>
         <?php endif; ?>
 
-        <hr class="text-white">
+        <hr class="text-white  mt-auto">
         <a class="nav-link text-white" href="index.php?c=paginas&m=logout">Cerrar sesión</a>
+        <div>
+            Gestor de Recursos Humanos<br>
+            <span>Versión 5.1.0</span>
+        </div>
       </div>
     </div>
   </div>

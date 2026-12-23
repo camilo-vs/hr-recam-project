@@ -1,0 +1,41 @@
+
+# Configuración local y credenciales
+.env
+.env.*
+!.env.example
+config.local.php
+conexion.local.php
+
+# Logs
+*.log
+php_errorlog
+error_log
+
+# Archivos temporales
+*.tmp
+*.temp
+*.bak
+*.swp
+.DS_Store
+Thumbs.db
+
+# Respaldos y comprimidos
+*.zip
+*.rar
+*.7z
+*.sql
+*.sql.gz
+
+# PDF generados
+vistas/PDF/generatedPDF/
+Constancias/Vacaciones/
+
+# Dependencias instaladas
+node_modules/
+
+# Archivos de IDE
+.idea/
+.vscode/
+
+# Configuración local de base de datos
+base_de_datos/conexion.local.php

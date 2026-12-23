@@ -1,0 +1,558 @@
+ .btn-option {
+            min-width: 120px;
+            transition: all 0.3s ease;
+        }
+
+        .fade-section {
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: all .4s ease;
+        }
+
+        .fade-section.show {
+            opacity: 1;
+            max-height: 10000px;
+        }
+
+        .question-card {
+            border-left: 5px solid #0d6efd;
+        }
+
+        .section-header {
+            background: linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%);
+            border-left: 5px solid #0d6efd;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        /* Estilos para resaltar opciones seleccionadas */
+        .btn-option.selected {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .btn-option.btn-outline-success.selected {
+            background-color: #198754;
+            color: white;
+            border-color: #198754;
+        }
+
+        .btn-option.btn-outline-danger.selected {
+            background-color: #dc3545;
+            color: white;
+            border-color: #dc3545;
+        }
+
+        /* Estilos mejorados para la card informativa */
+        .info-card {
+            border: none;
+            background: linear-gradient(135deg, #f8f9ff 0%, #eef2ff 100%);
+            border-radius: 16px;
+            position: relative;
+            overflow: hidden;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .info-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 25px rgba(13, 110, 253, 0.1) !important;
+        }
+
+        .info-card::before {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, #0d6efd, #0dcaf0);
+        }
+
+        .nom-badge {
+            display: inline-block;
+            background: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border: 1px solid rgba(13, 110, 253, 0.2);
+        }
+
+        .protocol-badge {
+            background: linear-gradient(135deg, #0d6efd, #0dcaf0);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* Estilo para checkboxes de eventos traumáticos */
+        .event-checkbox {
+            margin-right: 10px;
+            transform: scale(1.2);
+        }
+
+        .event-item {
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            padding: 10px 15px;
+            margin-bottom: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .event-item:hover {
+            background-color: #e9ecef;
+        }
+
+        .event-item.selected {
+            background-color: #e8f4ff;
+            border-left: 4px solid #0d6efd;
+        }
+
+        /* Estilos para mensajes de validación */
+        .validation-message {
+            display: none;
+            color: #dc3545;
+            font-size: 0.9rem;
+            margin-top: 5px;
+        }
+
+        .requerido::after {
+            content: " *";
+            color: #dc3545;
+        }
+        
+        .event-warning {
+            border-left: 4px solid #ffc107;
+            background-color: #fff3cd;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+        }
+
+        /* Estilos para pantalla de inicio */
+        .welcome-card {
+            background: black;
+            color: white;
+            border-radius: 20px;
+            padding: 2.5rem;
+            text-align: center;
+        }
+
+        .employee-id-input {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .survey-card {
+            transition: transform 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+
+        .survey-card:hover {
+            transform: translateY(-5px);
+            border-color: #0d6efd;
+        }
+
+        .survey-card.completed {
+            opacity: 1;
+            border-left: 5px solid #28a745;
+        }
+
+        .survey-card.pending {
+            border-left: 5px solid #ffc107;
+        }
+
+        .survey-card.completed .card-title {
+            color: #28a745;
+        }
+
+        .survey-card.pending .card-title {
+            color: #ffc107;
+        }
+
+        .survey-card .badge {
+            transition: all 0.3s ease;
+        }
+
+        .survey-card:hover .badge {
+            transform: scale(1.1);
+        }
+
+        /* Estilos para encuesta factores psicosociales */
+        .likert-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .likert-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            text-align: center;
+            padding: 12px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .likert-table td {
+            padding: 15px;
+            text-align: center;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .likert-table tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        .question-text {
+            text-align: left;
+            font-weight: 500;
+        }
+
+        .scale-option {
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .scale-option:hover {
+            background-color: #e9ecef;
+        }
+
+        .scale-option.selected {
+            background-color: #0d6efd;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Estilos para el footer */
+        .footer {
+            background: linear-gradient(135deg, #2c3e50 0%, #1a2530 100%);
+            color: #fff;
+            padding: 2.5rem 0 1.5rem;
+            margin-top: 4rem;
+        }
+
+        /* Animación para la barra de progreso */
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+
+        .question-number {
+            background-color: #0d6efd;
+            color: white;
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 10px;
+            font-weight: bold;
+        }
+
+        .factor-badge {
+            background-color: #6c757d;
+            color: white;
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Mejoras visuales */
+        .company-logo {
+            max-height: 80px;
+            width: auto;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .employee-info {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .btn-floating {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+          /* Estilos adicionales para la nueva funcionalidad */
+        .clickable-card {
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            cursor: pointer;
+        }
+
+        .clickable-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15) !important;
+            border-color: var(--bs-primary);
+        }
+
+        .clickable-card.pending:hover {
+            border-color: var(--bs-warning);
+        }
+
+        .survey-card {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .survey-card.completed {
+            background-color: rgba(25, 135, 84, 0.05);
+            border-color: #198754;
+        }
+
+        .survey-card.pending {
+            background-color: rgba(255, 193, 7, 0.05);
+            border-color: #ffc107;
+        }
+
+        .survey-card .card-title {
+            color: #333;
+            font-weight: 600;
+        }
+
+        .survey-card.completed .card-title {
+            color: #198754;
+        }
+
+        .survey-card.pending .card-title {
+            color: #ffc107;
+        }
+
+        .employee-info {
+            animation: fadeIn 0.5s ease;
+            border-left: 4px solid #198754;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .start-survey-btn {
+            width: 100%;
+            margin-top: 10px;
+            display: none;
+        }
+
+        .survey-card.pending .start-survey-btn {
+            display: block;
+        }
+
+        .protocol-badge {
+            background-color: rgba(13, 110, 253, 0.1);
+            color: #0d6efd;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .employee-id-input {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        .question-card {
+            border-left: 4px solid #0d6efd !important;
+        }
+
+        .question-number {
+            background-color: #0d6efd;
+            color: white;
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            flex-shrink: 0;
+        }
+
+        .validation-message {
+            display: none;
+            background-color: #dc3545;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 6px;
+            margin-top: 10px;
+            font-size: 0.875rem;
+        }
+
+        .btn-option.selected {
+            background-color: #0d6efd;
+            color: white;
+            border-color: #0d6efd;
+        }
+
+        .btn-floating {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 60px;
+            height: 60px;
+            font-size: 1.5rem;
+            z-index: 1000;
+        }
+
+        .footer {
+            background-color: #343a40;
+            color: white;
+            padding: 20px 0;
+            margin-top: auto;
+        }
+
+        .fade-section {
+            opacity: 0;
+            height: 0;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .fade-section.show {
+            opacity: 1;
+            height: auto;
+            overflow: visible;
+        }
+
+        .event-item {
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .event-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .event-item.selected {
+            background-color: #e7f1ff;
+            border-color: #0d6efd;
+        }
+
+        .likert-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .likert-table th {
+            background-color: #f8f9fa;
+            font-weight: 600;
+            padding: 12px;
+            text-align: center;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .likert-table td {
+            padding: 12px;
+            border-bottom: 1px solid #dee2e6;
+            vertical-align: middle;
+        }
+
+        .likert-table tr:last-child td {
+            border-bottom: none;
+        }
+
+        .likert-table .question-text {
+            font-weight: 500;
+            color: #333;
+        }
+
+        .scale-option.selected {
+            font-weight: 600;
+            color: #0d6efd;
+        }
+
+        .form-check-input:checked {
+            background-color: #ffc107 !important;
+            border-color: #ffc107 !important;
+        }
+
+        .form-check-input:checked::before {
+            background-color: white !important;
+        }
+
+        .form-check-input:checked {
+            background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='-4 -4 8 8'%3e%3ccircle r='2' fill='%23fff'/%3e%3c/svg%3e") !important;
+            background-color: #ffc107 !important;
+            border-color: #ffc107 !important;
+        }
+
+        .form-check-input:hover {
+            border-color: #ffc107;
+        }
+
+        .form-check-input:checked+.scale-option {
+            font-weight: 600;
+            color: #ffc107;
+        }
+
+        .form-check-input:checked+.scale-option.selected {
+            background-color: transparent;
+            color: #ffc107;
+        }
+
+        .btn-option.selected.btn-success {
+            background-color: #198754 !important;
+            color: white !important;
+            border-color: #198754 !important;
+        }
+
+        .btn-option.selected.btn-danger {
+            background-color: #dc3545 !important;
+            color: white !important;
+            border-color: #dc3545 !important;
+        }
+
+        .btn-option.selected.btn-primary {
+            background-color: #0d6efd !important;
+            color: white !important;
+            border-color: #0d6efd !important;
+        }
+
+        .btn-option {
+            transition: all 0.3s ease;
+            min-width: 100px;
+        }
+
+        .btn-option:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }

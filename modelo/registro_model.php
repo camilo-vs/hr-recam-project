@@ -27,7 +27,7 @@ class registro_model
             );
         } else {
             // Si el usuario no existe, proceder con el registro
-            mysqli_select_db($this->db, "hr_system");
+            mysqli_select_db($this->db, "db1qjlourbzb98");
     
             // Cifrar la contraseña
             $contraseñaHash = password_hash($data['contraseña'], PASSWORD_BCRYPT);
@@ -97,7 +97,7 @@ class registro_model
             );
         }
         $usuario = trim($data['nombre']);
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
         // Preparar la consulta SQL para verificar si el usuario existe
         $sql = "SELECT COUNT(id) as total FROM users WHERE name = ?"; 
         $stmt = mysqli_prepare($this->db, $sql);

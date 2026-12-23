@@ -1,0 +1,331 @@
+<?php
+$textoEscapado = htmlspecialchars($observacionesContrato);
+$textoPlano = strip_tags($textoEscapado);
+
+$longitudMax = 120;
+$longitudTexto = strlen($textoPlano);
+
+if ($longitudTexto > $longitudMax) {
+    $posicionCorte = strpos($textoPlano, ' ', $longitudMax);
+    if ($posicionCorte === false) {
+        $posicionCorte = $longitudMax;
+    }
+} else {
+    $posicionCorte = $longitudTexto;
+}
+
+$parte1 = substr($textoPlano, 0, $posicionCorte);
+$parte2 = substr($textoPlano, $posicionCorte);
+
+$parte1 = nl2br($parte1);
+$parte2 = nl2br($parte2);
+?>
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+  <title>Alta de Personal</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      font-size: 12px;
+      margin: 0;
+      padding: 0px;
+    }
+
+    .container {
+      width: 100%;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    td,
+    th {
+      padding: 5px;
+      font-size: 11px;
+      vertical-align: top;
+    }
+
+    .title {
+      font-weight: bold;
+      font-size: 20px;
+      text-align: center;
+    }
+
+    .fill {
+      border: 1px solid #000;
+      height: 15px;
+      text-align: center;
+      padding: 2px;
+    }
+
+    .fill-small {
+      width: 30px;
+    }
+
+    .fill-medium {
+      width: 90px;
+    }
+
+    .line {
+      border-bottom: 1px solid #000;
+      min-width: 100px;
+    }
+
+    .divider {
+      background-color: #c4c4c4;
+      text-align: center;
+      font-weight: bold;
+      padding: 3px 0;
+      margin: 10px -15px;
+    }
+
+    .signature-box {
+      border: 1px solid #000;
+      height: 70px;
+      position: relative;
+    }
+
+    .signature-label {
+      position: absolute;
+      bottom: 5px;
+      width: 100%;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .text-small {
+      font-size: 12px;
+    }
+
+    .text-center {
+      text-align: center;
+    }
+
+    .text-right {
+      text-align: right;
+    }
+
+    .logo {
+      width: 150px;
+    }
+
+    .date-label {
+      font-size: 11px;
+      text-align: center;
+      margin-top: 3px;
+    }
+
+    p,
+    strong {
+      font-size: 14px;
+    }
+
+    .observaciones {
+      border: 1px solid #000;
+      height: 100px;
+      margin: 10px 0;
+    }
+
+    .signature {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 50px;
+    }
+
+    .signature-box {
+      width: 45%;
+      border-top: 1px solid black;
+      text-align: center;
+      padding-top: 10px;
+    }
+
+    .signature-table {
+      width: 100%;
+      margin-top: 50px;
+      table-layout: fixed;
+    }
+
+    .signature-cell {
+      width: 50%;
+      text-align: center;
+      vertical-align: top;
+    }
+
+    .signature-line {
+      border-top: 1px solid black;
+      margin-top: 30px;
+      padding-top: 10px;
+      display: inline-block;
+      width: 80%;
+    }
+
+    .signature-cell p {
+      font-size: 12px;
+      margin: 2px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <!-- Encabezado -->
+    <table border="1" RULES="none">
+      <tr>
+        <td width="30%">
+          <img src="https://recamcortelaser.com/wp-content/uploads/2025/04/logo_licen.png" alt="" width="150px" />
+        </td>
+        <td width="40%" class="text-center">
+          <div class="title">ALTA DE PERSONAL</div>
+        </td>
+        <td width="30%" class="text-right">
+          <div>CÓDIGO: R-SRH-008</div>
+          <div>REV: 03</div>
+          <div>FECHA: 19.12-2024</div>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Información del empleado -->
+    <table style="
+          margin-top: 15px;
+          width: 100%;
+          border-collapse: collapse;
+          font-size: 16px;
+          text-align: center;
+        " border="1">
+      <tr>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Nombre del empleado</strong>
+        </td>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Fecha de Alta</strong>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$nombre_empleado?>
+        </td>
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$fecha_contrato?>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Puesto</strong>
+        </td>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>CURP</strong>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$puesto?>
+        </td>
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$curp?>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Número de seguridad social</strong>
+        </td>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>RFC</strong>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$nss?>
+        </td>
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$rfc?>
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Salario Base</strong>
+        </td>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Salario convenido</strong>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+          <?=$salarioConvenido?> SALARIO DIARIO
+        </td>
+        <td style="padding: 8px; vertical-align: middle; font-size: 14px;">
+           <?=$salarioBase?> MENSUAL NETOS
+        </td>
+      </tr>
+      <tr>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+          <strong>Nombre de quien solicita la posición</strong>
+        </td>
+        <td style="width: 50%; padding: 1px; vertical-align: middle">
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td style="padding: 8px; vertical-align: middle; color:#fff"> hola</td>
+        <td style="padding: 8px; vertical-align: middle"></td>
+      </tr>
+    </table>
+    
+    <table style="margin-top: 15px; width: 100%; border-collapse: collapse; font-size: 14px;" border="1">
+      <tr>
+        <td colspan="2" style="padding: 5px; border: 1px solid black;">
+          <strong>Observaciones</strong>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td colspan="2" style="padding: 5px; border: 1px solid black; font-size: 14px;">
+          <?= $parte1 ?>
+          <?php if ($parte1 == ''): ?>
+          <br>
+          <?php endif; ?>
+        </td>
+      </tr>
+      <tr style="height: 35px">
+        <td colspan="2" style="padding: 5px; border: 1px solid black; font-size: 14px;">
+          <?= $parte2 ?>
+          <?php if ($parte2 == ''): ?>
+          <br>
+          <?php endif; ?>
+        </td>
+      </tr>
+    </table>
+
+    <!-- Firmas -->
+    <table class="signature-table">
+      <tr>
+        <td class="signature-cell">
+          <div class="signature-line"></div>
+          <p><strong>Jefe Directo</strong></p>
+          <p>Nombre y Firma</p>
+        </td>
+        <td class="signature-cell">
+          <div class="signature-line"></div>
+          <p><strong>Jefe de Recursos Humanos</strong></p>
+          <p>Nombre y Firma</p>
+        </td>
+      </tr>
+      <tr>
+        <td class="signature-cell" COLSPAN="2">
+          <br>
+          <br>
+          <div class="signature-line" style="width: 40%;"></div>
+          <p><strong>Director de Contraloría</strong></p>
+          <p>Nombre y Firma</p>
+        </td>
+      </tr>
+    </table>
+  </div>
+</body>
+</html>

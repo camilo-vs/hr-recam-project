@@ -147,21 +147,20 @@
         <div class="divider">MOTIVO:</div>
 
         <table>
-            <tr>
-                <td>
-                    <div class="motivo-line"></div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="motivo-line"></div>
-                </td>
-            </tr>
-            <tr>
-                <td>
-                    <div class="motivo-line"></div>
-                </td>
-            </tr>
+          <?php
+  // Divide el motivo en partes de hasta 90 caracteres (ajusta si es necesario)
+  $lineasMotivo = str_split($motivo, 90);
+
+  // Rellena con líneas vacías si hay menos de 3
+  for ($i = 0; $i < 3; $i++): ?>
+        <tr>
+          <td>
+            <div class="motivo-line">
+              <?= htmlspecialchars($lineasMotivo[$i] ?? '') ?>
+            </div>
+          </td>
+        </tr>
+        <?php endfor; ?>
         </table>
 
         <table>

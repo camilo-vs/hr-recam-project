@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+    <title>Entrega de Credenciales MIE</title>
+    <style>
+        /* ===== CONFIGURACIÓN GENERAL ===== */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12px;
+            margin: 30px 40px;
+            padding: 0;
+            background: white;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 100%;
+            padding: 10px;
+        }
+
+        /* ===== TABLAS GENERALES ===== */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        td {
+            padding: 5px 8px;
+            vertical-align: middle;
+        }
+
+        /* ===== ENCABEZADO ===== */
+        .header-table {
+            border-bottom: 2px solid #1a1a1a;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .header-table td {
+            border: none;
+            padding: 5px 8px;
+        }
+        .logo-img {
+            max-width: 140px;
+            height: auto;
+        }
+        .title-asunto {
+            font-size: 16px;
+            font-weight: bold;
+            text-align: center;
+            letter-spacing: 1px;
+            color: #1a1a1a;
+        }
+        .header-right {
+            font-size: 11px;
+            text-align: right;
+            font-weight: normal;
+        }
+
+        /* ===== FECHA Y DESTINATARIO ===== */
+        .fecha-destino {
+            margin: 15px 0 20px 0;
+            font-size: 13px;
+        }
+        .fecha-destino td {
+            padding: 3px 8px;
+            border: none;
+        }
+
+        /* ===== TABLA DE DATOS DEL COLABORADOR ===== */
+        .datos-colaborador {
+            margin: 15px 0 20px 0;
+            border: 1px solid #000;
+        }
+        .datos-colaborador td {
+            border: 1px solid #000;
+            padding: 6px 10px;
+            font-size: 13px;
+        }
+        .label-dato {
+            font-weight: bold;
+            width: 18%;
+            background-color: #f5f5f5;
+        }
+        .value-dato {
+            width: 32%;
+        }
+
+        /* ===== CREDENCIALES (RECUADRO DESTACADO) ===== */
+        .credenciales-box {
+            margin: 20px 0 25px 0;
+            border: 2px solid #1a1a1a;
+            background-color: #fafafa;
+        }
+        .credenciales-box td {
+            border: 1px solid #1a1a1a;
+            padding: 8px 12px;
+        }
+        .cred-label {
+            font-weight: bold;
+            width: 20%;
+            background-color: #e8e8e8;
+            font-size: 13px;
+        }
+        .cred-value {
+            font-weight: bold;
+            font-size: 15px;
+            letter-spacing: 1.5px;
+            color: #000;
+        }
+        .cred-password {
+            font-size: 16px;
+            color: #8b0000;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+        .cred-aviso {
+            background-color: #f0f0f0;
+            text-align: center;
+            font-size: 11px;
+            font-weight: bold;
+            color: #333;
+            padding: 5px;
+        }
+
+        /* ===== CONDICIONES DE USO ===== */
+        .condiciones {
+            margin: 20px 0 25px 0;
+        }
+        .condiciones-titulo {
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+        }
+        .condiciones-lista {
+            padding-left: 25px;
+            font-size: 12px;
+            line-height: 1.8;
+        }
+        .condiciones-lista li {
+            margin-bottom: 3px;
+        }
+
+        /* ===== FIRMA DE ACEPTACIÓN ===== */
+        .aceptacion {
+            margin: 25px 0 30px 0;
+            padding: 12px 15px;
+            border: 1px solid #ccc;
+            background-color: #fafafa;
+            font-size: 12px;
+            font-style: italic;
+        }
+
+        /* ===== FIRMAS ===== */
+        .firmas-table {
+            margin-top: 40px;
+            width: 100%;
+        }
+        .firma-cell {
+            width: 50%;
+            text-align: center;
+            vertical-align: top;
+            padding-top: 35px;
+        }
+        .firma-linea {
+            border-top: 1px solid #000;
+            width: 75%;
+            margin: 0 auto 5px auto;
+            padding-top: 5px;
+        }
+        .firma-nombre {
+            font-weight: bold;
+            font-size: 13px;
+            margin: 2px 0;
+        }
+        .firma-cargo {
+            font-size: 12px;
+            color: #333;
+            margin: 2px 0;
+        }
+        .firma-fecha {
+            font-size: 10px;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        /* ===== FOOTER ===== */
+        .footer {
+            margin-top: 30px;
+            font-size: 9px;
+            text-align: center;
+            color: #999;
+            border-top: 1px solid #ddd;
+            padding-top: 10px;
+        }
+
+        /* ===== UTILIDADES ===== */
+        .text-center { text-align: center; }
+        .text-right { text-align: right; }
+        .text-left { text-align: left; }
+        .mt-10 { margin-top: 10px; }
+        .mb-10 { margin-bottom: 10px; }
+        .fw-bold { font-weight: bold; }
+        .border-none { border: none !important; }
+        .fs-13 { font-size: 13px; }
+        .fs-14 { font-size: 14px; }
+        .separador { border-top: 1px solid #ccc; margin: 15px 0; }
+    </style>
+</head>
+<body>
+    <div class="container">
+
+        <!-- ============================================================ -->
+        <!-- ENCABEZADO -->
+        <!-- ============================================================ -->
+        <table class="header-table">
+            <tr>
+                <td width="30%" style="text-align: left;">
+                    <img src="https://recamcortelaser.com/wp-content/uploads/2025/04/logo_licen.png" 
+                         alt="Logo" class="logo-img" />
+                </td>
+                <td width="60%" style="text-align: center;">
+                    <div class="title-asunto">ENTREGA DE CREDENCIALES DE ACCESO</div>
+                    <div style="font-size: 12px; font-weight: bold; color: #444; margin-top: 2px;">
+                        Sistema de Planificación de Recursos Empresariales - MIE
+                    </div>
+                </td>
+                <td width="10%" style="text-align: left;">
+                </td>
+            </tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <!-- FECHA Y DESTINATARIO -->
+        <!-- ============================================================ -->
+        <table class="fecha-destino">
+            <tr>
+                <td width="50%">
+                    <strong>El Marqués, Querétaro a <?= date('d \d\e F \d\e Y') ?></strong>
+                </td>
+                <td width="50%" style="text-align: right;">
+                    <strong>ASUNTO:</strong> Entrega de Credenciales de Acceso
+                </td>
+            </tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <!-- TEXTO INTRODUCTORIO -->
+        <!-- ============================================================ -->
+        <p style="margin-bottom: 15px; font-size: 13px;">
+            Por este medio se hace entrega al colaborador(a):
+        </p>
+
+        <!-- ============================================================ -->
+        <!-- DATOS DEL COLABORADOR -->
+        <!-- ============================================================ -->
+        <table class="datos-colaborador">
+            <tr>
+                <td class="label-dato">Nombre</td>
+                <td class="value-dato"><?= htmlspecialchars($nombre_empleado ?? '') ?></td>
+                <td class="label-dato">Área</td>
+                <td class="value-dato"><?= htmlspecialchars($area ?? '') ?></td>
+            </tr>
+            <tr>
+                <td class="label-dato">Puesto</td>
+                <td class="value-dato" colspan="3"><?= htmlspecialchars($puesto ?? '') ?></td>
+            </tr>
+            <tr>
+                <td class="label-dato">N° Empleado</td>
+                <td class="value-dato"><?= htmlspecialchars($no_empleado ?? '') ?></td>
+                <td class="label-dato">Fecha de entrega</td>
+                <td class="value-dato"><?= htmlspecialchars($fecha_entrega ?? date('d.m.Y')) ?></td>
+            </tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <!-- TEXTO DE PRESENTACIÓN DE CREDENCIALES -->
+        <!-- ============================================================ -->
+        <p style="margin: 15px 0 10px 0; font-size: 13px;">
+            De las credenciales de acceso al sistema de gestión documental en intranet:
+        </p>
+
+        <!-- ============================================================ -->
+        <!-- CREDENCIALES (RECUADRO) -->
+        <!-- ============================================================ -->
+        <table class="credenciales-box">
+            <tr>
+                <td class="cred-label">Usuario asignado:</td>
+                <td class="cred-value"><?= htmlspecialchars($usuario ?? '') ?></td>
+            </tr>
+            <tr>
+                <td class="cred-label">Contraseña:</td>
+                <td class="cred-password"><?= htmlspecialchars($password ?? '') ?></td>
+            </tr>
+            <tr>
+                <td colspan="2" class="cred-aviso">
+                    ESTAS CREDENCIALES SON PERSONALES E INTRANSFERIBLES
+                </td>
+            </tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <!-- CONDICIONES DE USO -->
+        <!-- ============================================================ -->
+        <div class="condiciones">
+            <div class="condiciones-titulo">Condiciones de uso:</div>
+            <ul class="condiciones-lista">
+                <li>La cuenta entregada es personal e intransferible.</li>
+                <li>El colaborador es responsable del uso adecuado de sus credenciales.</li>
+                <li>Queda prohibido compartir usuario y contraseña con terceros.</li>
+                <li>Cualquier irregularidad o mal uso deberá ser notificado de inmediato al área de <strong>Sistemas</strong>.</li>
+                <li>En caso de baja o terminación de la relación laboral, el usuario será dado de baja.</li>
+                <li>La contraseña solo puede ser modificada por el área de <strong>Sistemas</strong>.</li>
+            </ul>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- FIRMA DE ACEPTACIÓN -->
+        <!-- ============================================================ -->
+        <div class="aceptacion">
+            <strong>Firma de aceptación y recibido:</strong> 
+            <em>"Me comprometo a hacer uso responsable de mi usuario y contraseña, a no compartirlos y 
+            a notificar de inmediato cualquier uso indebido o pérdida al área de Sistemas."</em>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- OBSERVACIONES (OPCIONAL) -->
+        <!-- ============================================================ -->
+        <?php if (!empty($observaciones)): ?>
+        <div style="margin: 15px 0; padding: 10px; border: 1px dashed #999; background-color: #f9f9f9;">
+            <strong style="font-size: 13px;">📋 Observaciones:</strong>
+            <div style="margin-top: 5px; font-size: 12px;">
+                <?= nl2br(htmlspecialchars($observaciones)) ?>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- ============================================================ -->
+        <!-- SEPARADOR -->
+        <!-- ============================================================ -->
+        <div class="separador"></div>
+
+        <!-- ============================================================ -->
+        <!-- FIRMAS -->
+        <!-- ============================================================ -->
+        <table class="firmas-table">
+            <tr>
+                <!-- FIRMA DEL COLABORADOR -->
+                <td class="firma-cell">
+                    <div class="firma-linea"></div>
+                    <div class="firma-nombre"><?= htmlspecialchars($nombre_empleado ?? '___________________') ?></div>
+                    <div class="firma-cargo"><?= htmlspecialchars($puesto ?? 'Colaborador') ?></div>
+                    <div class="firma-fecha">Nombre y firma del colaborador</div>
+                </td>
+
+                <!-- FIRMA DEL RESPONSABLE DE SISTEMAS -->
+                <td class="firma-cell">
+                    <div class="firma-linea"></div>
+                    <div class="firma-nombre">JUAN CAMILO VELASQUEZ SILVA</div>
+                    <div class="firma-cargo" style="font-weight: bold; color: #1a1a1a;">
+                        Responsable de Sistemas / TI
+                    </div>
+                    <div class="firma-fecha">Nombre y firma del responsable de entrega</div>
+                </td>
+            </tr>
+        </table>
+
+        <!-- ============================================================ -->
+        <!-- SELLO DE FECHA DE ENTREGA (OPCIONAL) -->
+        <!-- ============================================================ -->
+        <div style="margin-top: 20px; text-align: center; font-size: 11px; color: #666;">
+            Fecha de entrega: <strong><?= htmlspecialchars($fecha_entrega ?? date('d.m.Y')) ?></strong>
+            &nbsp;&nbsp;|&nbsp;&nbsp; Hora: <strong><?= date('H:i') ?></strong>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- FOOTER -->
+        <!-- ============================================================ -->
+        <div class="footer">
+            Este documento es propiedad de la empresa y contiene información confidencial. 
+            Su reproducción o distribución no autorizada está prohibida.
+            <br>
+            Documento generado por el sistema de gestión de personal - <?= date('d/m/Y H:i') ?>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,7 +1,8 @@
 <?php
 class paginas_controller
 {
-    function __construct() {
+    function __construct()
+    {
         // Verificar si la sesión está activa
         if (!isset($_SESSION)) {
             session_start();
@@ -97,12 +98,68 @@ class paginas_controller
         include_once('vistas/logeado/footer.php');
     }
 
+    function gestor_asistencia()
+    {
+        // Verificar si la sesión no está activa, redirigir al login
+        if (!isset($_SESSION['usuario'])) {
+            header('Location: index.php?c=paginas&m=login');
+            exit();
+        }
+
+        include_once('vistas/logeado/header_inicio.php');
+        include_once('vistas/logeado/rh/gestor_asistencias.php');
+    }
+     function clima_laboral()
+    {
+        // Verificar si la sesión no está activa, redirigir al login
+        if (!isset($_SESSION['usuario'])) {
+            header('Location: index.php?c=paginas&m=login');
+            exit();
+        }
+
+        include_once('vistas/logeado/header_inicio.php');
+        include_once('vistas/logeado/rh/encuesta_laboral.php');
+        include_once('vistas/logeado/footer.php');
+    }
+
+    function contestar_clima_laboral(){
+         // Verificar si la sesión no está activa, redirigir al login
+        if (!isset($_SESSION['usuario'])) {
+            header('Location: index.php?c=paginas&m=login');
+            exit();
+        }
+
+        include_once('vistas/logeado/header_inicio.php');
+        include_once('vistas/logeado/rh/contestar_clima_laboral.php');
+        include_once('vistas/logeado/footer.php');
+    }
+    function norma_035()
+    {
+        include_once('vistas/logeado/rh/norma_035.php');
+    }
+     function gestionar_norma_035()
+    {
+        // Verificar si la sesión no está activa, redirigir al login
+        if (!isset($_SESSION['usuario'])) {
+            header('Location: index.php?c=paginas&m=login');
+            exit();
+        }
+
+        include_once('vistas/logeado/header_inicio.php');
+        include_once('vistas/logeado/rh/gestionar_norma_035.php');
+        include_once('vistas/logeado/footer.php');
+    }
     function logout()
     {
         // Destruir la sesión y redirigir al login
         session_destroy();
         header('Location: index.php?c=paginas&m=login');
         exit();
+    }
+
+    function error404()
+    {
+        include_once('vistas/error404.php');
     }
 }
 ?>

@@ -25,6 +25,15 @@
                 $('input[name="labelR"]').val(row.request_id);
                 $('input[name="labelDateRequest"]').val(convertToDateInputFormat(row.request_date));
                 $('input[name="labelDateRequired"]').val(convertToDateTimeLocal(row.required_date));
+                $('#motivo_salida').val(row.reason);
+                const check = document.getElementById('checkRegreso_salida');
+                const cont_check = document.getElementById('cont_check');
+                const horaContainer = document.getElementById('horaRegresoContainer_salida');
+                const inputHora = document.getElementById('horaRegreso_salida');
+                check.checked = false;
+                cont_check.style.display = 'none';
+                horaContainer.style.display = 'none';
+                inputHora.value = '';
                 $('#editFormSI').prop('hidden', false);
                 $('#genButtonI').attr('hidden', true);
                 $('#editarSI').attr('hidden', true);
@@ -83,6 +92,21 @@
                 $('input[name="labelR"]').val(row.request_id);
                 $('input[name="labelDateRequest"]').val(convertToDateInputFormat(row.request_date));
                 $('input[name="labelDateRequired"]').val(convertToDateTimeLocal(row.required_date));
+                $('#motivo_salida').val(row.reason);
+                const cont_check = document.getElementById('cont_check');
+                const check = document.getElementById('checkRegreso_salida');
+                const horaContainer = document.getElementById('horaRegresoContainer_salida');
+                const inputHora = document.getElementById('horaRegreso_salida');
+                cont_check.style.display = 'block';
+                if (row.is_return == 1) {
+                    check.checked = true;
+                    horaContainer.style.display = 'block';
+                    inputHora.value = row.return_time || '';
+                } else {
+                    check.checked = false;
+                    horaContainer.style.display = 'none';
+                    inputHora.value = '';
+                }
                 $('#editFormSI').prop('hidden', false);
                 $('#editarSI').attr('hidden', true);
                 $('#doc_formato').attr('src', row.url_doc);
@@ -166,37 +190,60 @@
                 var hire_date = rowUser ? rowUser.hire_date : null;
 
                 if (hire_date) {
-                    const partes = hire_date.split('/');
-                    if (partes.length === 3) {
-                        const hireDay = parseInt(partes[0], 10);
-                        const hireMonth = parseInt(partes[1], 10);
+    const partes = hire_date.split('/');
+    if (partes.length === 3) {
+        const hireDay = parseInt(partes[0], 10);
+        const hireMonth = parseInt(partes[1], 10);
+        const hireYear = parseInt(partes[2], 10);
+        const currentDate = new Date();
+        const currentYear = currentDate.getFullYear();
 
-                        const hoy = new Date();
-                        const thisYear = hoy.getFullYear();
-                        const hireThisYear = new Date(thisYear, hireMonth - 1, hireDay);
+        // Crear fecha de contratación
+        const hireDate = new Date(hireYear, hireMonth - 1, hireDay);
+        
+        // Calcular antigüedad en meses
+        let diferenciaMeses = (currentYear - hireYear) * 12;
+        diferenciaMeses += currentDate.getMonth() - (hireMonth - 1);
+        
+        // Ajustar por día del mes
+        if (currentDate.getDate() < hireDay) {
+            diferenciaMeses--;
+        }
 
-                        let year_i, year;
-
-                        if (hoy >= hireThisYear) {
-                            // Ya pasó el día y mes del hire_date: periodo 2026-2027
-                            year_i = thisYear + 1;
-                            year = thisYear + 2;
-                        } else {
-                            // Aún no llega el día y mes del hire_date: periodo 2025-2026
-                            year_i = thisYear;
-                            year = thisYear + 1;
-                        }
-
-                        const periodo = `${year_i}-${year}`;
-                        document.getElementById("anioSiguiente").textContent = periodo;
-                        // Activar switch solo si coincide con el periodo adelantado
-                        if (parseInt(row.year_i) == year_i && parseInt(row.year) == year) {
-                            $('#switchCheckDefault').prop('checked', true);
-                        } else {
-                            $('#switchCheckDefault').prop('checked', false);
-                        }
-                    }
-                }
+        // 👇 CAMBIO IMPORTANTE: Mostrar switch si tiene AL MENOS 1 día de antigüedad
+        // (asumiendo que quieres mostrar el switch para todos los empleados activos)
+        if (diferenciaMeses >= 0) { // 0 o más meses = empleado ya ingresó
+            // Crear fecha del aniversario este año
+            const aniversario = new Date(currentYear, hireMonth - 1, hireDay);
+            
+            let inicio, fin;
+            
+            if (currentDate >= aniversario) {
+                // Ya pasó su aniversario de este año
+                inicio = currentYear + 1;
+                fin = currentYear + 2;
+            } else {
+                // Aún no llega su aniversario
+                inicio = currentYear;
+                fin = currentYear + 1;
+            }
+            
+            const periodo = `${inicio}-${fin}`;
+            document.getElementById("anioSiguiente").textContent = periodo;
+            
+            // Activar switch si la solicitud seleccionada es de período adelantado
+            if (row.year_i == inicio && row.year == fin) {
+                $('#switchCheckDefault').prop('checked', true);
+            } else {
+                $('#switchCheckDefault').prop('checked', false);
+            }
+        } else {
+            // Fecha futura (no debería pasar)
+            document.getElementById("anioSiguiente").textContent = '';
+            $('#switchCheckDefault').prop('checked', false);
+        }
+    }
+}
 
                 cargarDias();
             },
@@ -316,11 +363,19 @@
                 fecha_solicitud: $('input[name="labelDateRequest"]').val(),
                 no_empleado: $('input[name="labelEmployeeNumberId"]').val(),
                 departamento: $('input[name="labelDepartment"]').val(),
-                fecha_solicitada: $('input[name="labelDateRequired"]').val()
+                fecha_solicitada: $('input[name="labelDateRequired"]').val(),
+                checkRegreso_salida: $('#checkRegreso_salida').prop('checked') ? 1 : 0,
+                horaRegreso_salida: $('#horaRegreso_salida').val(),
+                motivo_salida: $('#motivo_salida').val()
             };
-
             // Validar que todos los campos estén llenos
-            var camposVacios = Object.keys(datos).filter(key => !datos[key]);
+            var camposVacios = Object.keys(datos).filter(key => {
+                if (key === 'horaRegreso_salida' && datos.checkRegreso_salida == 0) {
+                    return false;
+                }
+                return datos[key] === null || datos[key] === undefined || datos[key] === '';
+            });
+
             if (camposVacios.length > 0) {
                 alert('Por favor, complete todos los campos antes de generar el PDF');
                 return;
@@ -370,7 +425,8 @@
                 fecha_solicitud: $('input[name="labelDateRequest"]').val(),
                 no_empleado: $('input[name="labelEmployeeNumberId"]').val(),
                 departamento: $('input[name="labelDepartment"]').val(),
-                fecha_solicitada: $('input[name="labelDateRequired"]').val()
+                fecha_solicitada: $('input[name="labelDateRequired"]').val(),
+                motivo_salida: $('#motivo_salida').val()
             };
 
             // Validar que todos los campos estén llenos
@@ -479,24 +535,24 @@
             if (fechaActual.getDate() < fechaInicial.getDate()) {
                 diferenciaMeses--; // No cuenta el mes incompleto
             }
-
             // Calcular días de vacaciones según las reglas
             let diasCorrespondientes = 0;
-
             if (diferenciaMeses >= 6) {
-                let diferenciaAnios = Math.floor(diferenciaMeses / 12);
+                if (diferenciaMeses < 12) {
+                    diasCorrespondientes = diferenciaMeses;
+                }
+                else {
+                    let diferenciaAnios = Math.floor(diferenciaMeses / 12);
 
-                if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
-                    diasCorrespondientes = 12 + (diferenciaAnios - 1) * 2;
-                } else if (diferenciaAnios > 6) {
-                    diasCorrespondientes = 22;
-                    let aniosExtra = diferenciaAnios - 6;
-                    diasCorrespondientes += Math.floor(aniosExtra / 5) * 2;
-                } else {
-                    diasCorrespondientes = 12;
+                    if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
+                        diasCorrespondientes = 12 + (diferenciaAnios - 1) * 2;
+                    } else if (diferenciaAnios > 6) {
+                        diasCorrespondientes = 22;
+                        let aniosExtra = diferenciaAnios - 6;
+                        diasCorrespondientes += Math.floor(aniosExtra / 5) * 2;
+                    }
                 }
             }
-
             return diasCorrespondientes;
         }
 
@@ -539,91 +595,166 @@
                         document.getElementById("anioSiguiente").textContent = anioSiguiente;
                     }
                 }
-                function tabV(employee_number) {
-                    let diasSolicitados;
-                    $.ajax({
-                        url: 'index.php?c=vacaciones&m=consultarSolicitudes',
-                        type: 'GET',
-                        dataType: 'json',
-                        data: {
-                            employee_number: employee_number
-                        },
-                        cache: false,
-                        success: function (respuesta) {
-                            if (respuesta.error === true) {
-                                $.messager.alert('Error', respuesta.msg, 'error');
-                            } else {
-                                $('#switch_anio_entrante').hide();
-                                $('#userTable2').datagrid('loadData', respuesta.registros);
-                                $('#userTable2').datagrid('enableFilter');
-                                diasSolicitados = respuesta.count;
-                                let fechaStr = row.hire_date;
-                                let [fecha, hora] = fechaStr.split(" ");
-                                let [dia, mes, anio] = fecha.split("/");
-                                let fechaISO = `${anio}-${mes}-${dia}`;
-                                let fechaInicial = new Date(fechaISO + 'T00:00:00');
+                function tabV(employee_number, idTab) {
+    var row = $('#userTable').datagrid('getSelected');
+    var employee_number = row.employee_number_id;
+    var switchElement = document.getElementById("switchCheckDefault");
+    let diasSolicitados;
+    
+    $.ajax({
+        url: 'index.php?c=vacaciones&m=consultarSolicitudes',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            employee_number: employee_number,
+            preev_year: switchElement.checked
+        },
+        cache: false,
+        success: function (respuesta) {
+            if (respuesta.error === true) {
+                $.messager.alert('Error', respuesta.msg, 'error');
+            } else {
+                
+                $('#userTable2').datagrid('loadData', respuesta.registros);
+                $('#userTable2').datagrid('enableFilter');
+                diasSolicitados = respuesta.count;
+                
+                let fechaStr = row.hire_date;
+                let [fecha, hora] = fechaStr.split(" ");
+                let [dia, mes, anio] = fecha.split("/");
+                let fechaISO = `${anio}-${mes}-${dia}`;
+                let fechaInicial = new Date(fechaISO + 'T00:00:00');
 
-                                let fechaActual = new Date(); // Fecha de hoy
-
-                                // Normalizar ambas fechas al inicio del día (00:00:00)
-                                fechaInicial.setHours(0, 0, 0, 0);
-                                fechaActual.setHours(0, 0, 0, 0);
-                                // Calcular la diferencia en meses
-
-                                let diferenciaMeses =
-                                    (fechaActual.getFullYear() - fechaInicial.getFullYear()) * 12 +
-                                    (fechaActual.getMonth() - fechaInicial.getMonth());
-
-                                if (fechaActual.getDate() < fechaInicial.getDate()) {
-                                    diferenciaMeses--; // No cuenta el mes incompleto
-                                }
-                                // Calcular días de vacaciones según las reglas:
-                                let diasVacaciones = 0;
-
-
-                                if (diferenciaMeses >= 6) {
-                                    // Calcular los años redondeando hacia abajo
-                                    let diferenciaAnios = Math.floor(diferenciaMeses / 12);
-
-                                    if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
-                                        diasVacaciones = 12 + (diferenciaAnios - 1) * 2;
-                                    } else if (diferenciaAnios > 6) {
-                                        diasVacaciones = 22; // Hasta 6 años
-                                        let aniosExtra = diferenciaAnios - 6;
-                                        diasVacaciones += Math.floor(aniosExtra / 5) * 2;
-                                    } else {
-                                        // Aún no ha cumplido el primer año pero ya pasaron 8 meses
-                                        diasVacaciones = 12;
-                                    }
-                                }
-
-                                // Calcular los días disponibles después de restar los días solicitados
-                                let diasDisponibles = diasVacaciones - diasSolicitados;
-
-                                if (diasDisponibles == 0 && diferenciaMeses >= 16) {
-                                    $('#switch_anio_entrante').show();
-                                }
-                                // Mostrar los días disponibles en la etiqueta correspondiente
-                                $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
-                                $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
-
-                                if (diasDisponibles == 0) {
-                                    $('#solicitarVac').linkbutton('disable');
-                                } else {
-                                    $('#solicitarVac').attr('hidden', false);
-                                    $('#solicitarVac').linkbutton('enable');
-                                }
-
-                            }
-                        }
-                    });
+                let fechaCalculo;
+                let fechaActual = new Date(); // Fecha actual para comparar
+                
+                // Calcular la diferencia en meses con la fecha actual primero
+                // para determinar si debe mostrarse el switch
+                let fechaInicialCopy = new Date(fechaInicial);
+                let fechaActualCopy = new Date();
+                fechaInicialCopy.setHours(0, 0, 0, 0);
+                fechaActualCopy.setHours(0, 0, 0, 0);
+                
+                let diferenciaMesesActual =
+                    (fechaActualCopy.getFullYear() - fechaInicialCopy.getFullYear()) * 12 +
+                    (fechaActualCopy.getMonth() - fechaInicialCopy.getMonth());
+                
+                if (fechaActualCopy.getDate() < fechaInicialCopy.getDate()) {
+                    diferenciaMesesActual--;
                 }
+                
+                // Mostrar el switch SIEMPRE que el empleado tenga más de 16 meses de antigüedad
+                if (diferenciaMesesActual >= 16) {
+                    $('#switch_anio_entrante').show();
+                    
+                    // Actualizar el texto del periodo en el switch
+                    const hireDay = parseInt(dia, 10);
+                    const hireMonth = parseInt(mes, 10) - 1; // Los meses en JS son 0-11
+                    const currentYear = fechaActual.getFullYear();
+                    
+                    // Crear fecha del aniversario este año
+                    const aniversario = new Date(currentYear, hireMonth, hireDay);
+                    
+                    let inicio, fin;
+                    
+                    if (fechaActual >= aniversario) {
+                        // Ya pasó el aniversario de este año
+                        inicio = currentYear + 1;
+                        fin = currentYear + 2;
+                    } else {
+                        // Aún no llega el aniversario de este año
+                        inicio = currentYear;
+                        fin = currentYear + 1;
+                    }
+                    
+                    const periodo = `${inicio}-${fin}`;
+                    document.getElementById("anioSiguiente").textContent = periodo;
+                } else {
+                   // $('#switch_anio_entrante').hide();
+                }
+                
+                // Ahora calcular para mostrar los días disponibles según el estado del switch
+                if (switchElement.checked) {
+                    // Cuando el switch está activado, calcular para el próximo aniversario
+                    let anioActual = fechaActual.getFullYear();
+                    
+                    // Crear fecha del próximo aniversario
+                    fechaCalculo = new Date(anioActual, parseInt(mes) - 1, parseInt(dia));
+                    
+                    // Si ya pasó el aniversario de este año, tomar el del próximo año
+                    if (fechaCalculo <= fechaActual) {
+                        fechaCalculo = new Date(anioActual + 1, parseInt(mes) - 1, parseInt(dia));
+                    }
+                } else {
+                    // Switch desactivado: usar fecha actual
+                    fechaCalculo = new Date();
+                }
+
+                if (idTab != null) {
+                    $('#userTable2').datagrid('selectRow', idTab);
+                }
+
+                // Normalizar fechas para el cálculo de días
+                fechaInicial.setHours(0, 0, 0, 0);
+                fechaCalculo.setHours(0, 0, 0, 0);
+
+                // Calcular la diferencia en meses para los días de vacaciones
+                let diferenciaMeses =
+                    (fechaCalculo.getFullYear() - fechaInicial.getFullYear()) * 12 +
+                    (fechaCalculo.getMonth() - fechaInicial.getMonth());
+
+                if (fechaCalculo.getDate() < fechaInicial.getDate()) {
+                    diferenciaMeses--;
+                }
+
+                // Calcular días de vacaciones según las reglas
+                let diasVacaciones = 0;
+
+                if (diferenciaMeses >= 6) {
+                    if (diferenciaMeses < 12) {
+                        diasVacaciones = diferenciaMeses;
+                    } else {
+                        let diferenciaAnios = Math.floor(diferenciaMeses / 12);
+
+                        if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
+                            diasVacaciones = 12 + (diferenciaAnios - 1) * 2;
+                        } else if (diferenciaAnios > 6) {
+                            diasVacaciones = 22;
+                            let aniosExtra = diferenciaAnios - 6;
+                            diasVacaciones += Math.floor(aniosExtra / 5) * 2;
+                        }
+                    }
+                }
+
+                // Calcular los días disponibles después de restar los días solicitados
+                let diasDisponibles = diasVacaciones - diasSolicitados;
+                 console.log("1",diasDisponibles);   
+                // Mostrar los días disponibles
+                $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
+                $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
+
+                if (diasDisponibles == 0) {
+                    $('#solicitarVac').linkbutton('disable');
+                } else {
+                    $('#solicitarVac').attr('hidden', false);
+                    $('#solicitarVac').linkbutton('enable');
+                }
+            }
+        }
+    });
+}
 
                 // Obtener la fecha de contratación de la fila seleccionada
                 // Obtener la fecha de contratación en formato DD/MM/YYYY HH:MM:SS
 
                 $('input[name="labelEmployeeNumberId"]').val(row.employee_number_id);
                 $('input[name="labelName"]').val(row.name);
+                if (row.change_type != null) {
+                    $('#divEstado').show();
+                    $('#emp_change').val(row.change_type);
+                } else {
+                    $('#divEstado').hide();
+                }
                 $('input[name="labelHireDate"]').val(row.hire_date);
                 $('select[name="labelGenre"]').val(row.genre_wname);
                 $('select[name="labelRole"]').val(row.role_wname);
@@ -658,6 +789,9 @@
                 $('#genButtonI').attr('hidden', true);
                 $('input[name="labelDateRequired"]').prop("disabled", true);
                 $('input[name="labelDateRequest"]').prop("disabled", true);
+                $('#motivo_salida').prop("disabled", true);
+                $('#checkRegreso_salida').prop("disabled", true);
+                $('#horaRegreso_salida').prop("disabled", true);
                 $('#cambiarEstadoI').linkbutton('disable');
                 $('#subirContsIngreso').hide();
                 $('#subirContsSalida').hide();
@@ -708,102 +842,134 @@
         });
     });
 
+    function toggleHoraRegreso_Salida() {
+        const check = document.getElementById('checkRegreso_salida');
+        const horaContainer = document.getElementById('horaRegresoContainer_salida');
+        const inputHora = document.getElementById('horaRegreso_salida');
+
+        if (check.checked) {
+            horaContainer.style.display = 'block';
+            inputHora.disabled = false;
+        } else {
+            horaContainer.style.display = 'none';
+            inputHora.disabled = true;
+            inputHora.value = ''; // Limpiar valor si se desactiva
+        }
+    }
+
     function tabV(employee_number, idTab) {
-        var row = $('#userTable').datagrid('getSelected');
-        var employee_number = row.employee_number_id;
-        var switchElement = document.getElementById("switchCheckDefault");
-        let diasSolicitados;
-        $.ajax({
-            url: 'index.php?c=vacaciones&m=consultarSolicitudes',
-            type: 'GET',
-            dataType: 'json',
-            data: {
-                employee_number: employee_number,
-                preev_year: switchElement.checked
-            },
-            cache: false,
-            success: function (respuesta) {
-                if (respuesta.error === true) {
-                    $.messager.alert('Error', respuesta.msg, 'error');
-                } else {
-                    $('#switch_anio_entrante').hide();
-                    $('#userTable2').datagrid('loadData', respuesta.registros);
-                    $('#userTable2').datagrid('enableFilter');
-                    diasSolicitados = respuesta.count;
-                    let fechaStr = row.hire_date;
-                    let [fecha, hora] = fechaStr.split(" ");
-                    let [dia, mes, anio] = fecha.split("/");
-                    let fechaISO = `${anio}-${mes}-${dia}`;
-                    let fechaInicial = new Date(fechaISO + 'T00:00:00');
-                    let fechaActual;
-                    if (switchElement.checked) {
-                        let anioSiguiente = new Date().getFullYear() + 1;
-                        fechaActual = new Date(`${anioSiguiente}-01-01T00:00:00`);
+    var row = $('#userTable').datagrid('getSelected');
+    var employee_number = row.employee_number_id;
+    var switchElement = document.getElementById("switchCheckDefault");
+    let diasSolicitados;
+    
+    $.ajax({
+        url: 'index.php?c=vacaciones&m=consultarSolicitudes',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            employee_number: employee_number,
+            preev_year: switchElement.checked
+        },
+        cache: false,
+        success: function (respuesta) {
+            if (respuesta.error === true) {
+                $.messager.alert('Error', respuesta.msg, 'error');
+            } else {
+                //$('#switch_anio_entrante').hide();
+                $('#userTable2').datagrid('loadData', respuesta.registros);
+                $('#userTable2').datagrid('enableFilter');
+                diasSolicitados = respuesta.count;
+                
+                let fechaStr = row.hire_date;
+                let [fecha, hora] = fechaStr.split(" ");
+                let [dia, mes, anio] = fecha.split("/");
+                let fechaISO = `${anio}-${mes}-${dia}`;
+                let fechaInicial = new Date(fechaISO + 'T00:00:00');
+
+                let fechaCalculo;
+                
+                if (switchElement.checked) {
+                    // Cuando el switch está activado, calcular para el próximo aniversario
+                    let fechaActual = new Date();
+                    let anioActual = fechaActual.getFullYear();
+                    
+                    // Crear fecha del próximo aniversario
+                    fechaCalculo = new Date(anioActual, mes - 1, parseInt(dia));
+                    
+                    // Si ya pasó el aniversario de este año, tomar el del próximo año
+                    if (fechaCalculo <= fechaActual) {
+                        fechaCalculo = new Date(anioActual + 1, mes - 1, parseInt(dia));
                     } else {
-                        fechaActual = new Date(); // Fecha actual real
+                        // Si aún no llega el aniversario, usar el de este año
+                        fechaCalculo = new Date(anioActual, mes - 1, parseInt(dia));
                     }
+                    
+                    console.log("Fecha de cálculo (switch activado):", fechaCalculo.toLocaleDateString());
+                } else {
+                    // Switch desactivado: usar fecha actual
+                    fechaCalculo = new Date();
+                }
 
-                    if (idTab != null) {
-                        $('#userTable2').datagrid('selectRow', idTab);
-                    }
+                if (idTab != null) {
+                    $('#userTable2').datagrid('selectRow', idTab);
+                }
 
-                    // Normalizar ambas fechas al inicio del día (00:00:00)
-                    fechaActual.setHours(0, 0, 0, 0);
-                    // Calcular la diferencia en meses
+                // Normalizar fechas
+                fechaInicial.setHours(0, 0, 0, 0);
+                fechaCalculo.setHours(0, 0, 0, 0);
 
-                    let diferenciaMeses =
-                        (fechaActual.getFullYear() - fechaInicial.getFullYear()) * 12 +
-                        (fechaActual.getMonth() - fechaInicial.getMonth());
+                // Calcular la diferencia en meses
+                let diferenciaMeses =
+                    (fechaCalculo.getFullYear() - fechaInicial.getFullYear()) * 12 +
+                    (fechaCalculo.getMonth() - fechaInicial.getMonth());
 
-                    if (fechaActual.getDate() < fechaInicial.getDate()) {
-                        diferenciaMeses--; // No cuenta el mes incompleto
-                    }
-                    // Calcular días de vacaciones según las reglas:
-                    let diasVacaciones = 0;
+                if (fechaCalculo.getDate() < fechaInicial.getDate()) {
+                    diferenciaMeses--; // No cuenta el mes incompleto
+                }
 
-                    if (diferenciaMeses >= 6) {
-                        // Calcular los años redondeando hacia abajo
+                console.log("Diferencia en meses:", diferenciaMeses);
+
+                // Calcular días de vacaciones según las reglas
+                let diasVacaciones = 0;
+
+                if (diferenciaMeses >= 6) {
+                    if (diferenciaMeses < 12) {
+                        diasVacaciones = diferenciaMeses;
+                    } else {
                         let diferenciaAnios = Math.floor(diferenciaMeses / 12);
 
                         if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
                             diasVacaciones = 12 + (diferenciaAnios - 1) * 2;
                         } else if (diferenciaAnios > 6) {
-                            diasVacaciones = 22; // Hasta 6 años
+                            diasVacaciones = 22;
                             let aniosExtra = diferenciaAnios - 6;
                             diasVacaciones += Math.floor(aniosExtra / 5) * 2;
-                        } else {
-                            // Aún no ha cumplido el primer año pero ya pasaron 8 meses
-                            diasVacaciones = 12;
                         }
                     }
+                }
 
-                    // Calcular los días disponibles después de restar los días solicitados
-                    let diasDisponibles = diasVacaciones - diasSolicitados;
+                // Calcular los días disponibles después de restar los días solicitados
+                let diasDisponibles = diasVacaciones - diasSolicitados;
 
-                    if (diasDisponibles == 0 && diferenciaMeses >= 16) {
-                        $('#switch_anio_entrante').show();
-                    }
-                    // Mostrar los días disponibles en la etiqueta correspondiente
+                if (diasDisponibles == 0 && diferenciaMeses >= 16) {
+                    $('#switch_anio_entrante').show();
+                }
+    console.log("2",diasDisponibles);
+                // Mostrar los días disponibles
+                $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
+                $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
 
-                    if (switchElement.checked) {
-                        $('#switch_anio_entrante').show();
-                        $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
-                    } else {
-                        $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
-                    }
-
-                    $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
-
-                    if (diasDisponibles == 0) {
-                        $('#solicitarVac').linkbutton('disable');
-                    } else {
-                        $('#solicitarVac').attr('hidden', false);
-                        $('#solicitarVac').linkbutton('enable');
-                    }
+                if (diasDisponibles == 0) {
+                    $('#solicitarVac').linkbutton('disable');
+                } else {
+                    $('#solicitarVac').attr('hidden', false);
+                    $('#solicitarVac').linkbutton('enable');
                 }
             }
-        });
-    }
+        }
+    });
+}
 
     function tabS(employee_number, idTab) {
         var type_request = 0;
@@ -1008,74 +1174,96 @@
     }
 
     function calculateEndDate() {
-        let startDateInput = $('#editDateC');
-        let daysInput = $('#editDays');
-        let endDateInput = $('#editDateF');
-        let backDateInput = $('#editDateL');
-        let turnoInput = $('#editTurno');
+    let startDateInput = $('#editDateC');
+    let daysInput = $('#editDays');
+    let endDateInput = $('#editDateF');
+    let backDateInput = $('#editDateL');
+    let turnoInput = $('#editTurno');
 
-        let startDate = moment(startDateInput.val(), 'YYYY-MM-DD');
-        let days = parseInt(daysInput.val());
-        let turno = turnoInput.val();
+    let startDate = moment(startDateInput.val(), 'YYYY-MM-DD');
+    let days = parseInt(daysInput.val());
+    let turno = turnoInput.val();
 
-        if (!startDate.isValid() || isNaN(days)) {
-            return;
-        }
-
-        const feriadosPorAnio = {
-            2025: [
-                '2025-01-01', '2025-02-03', '2025-03-17', '2025-05-01',
-                '2025-09-16', '2025-11-17', '2025-12-25', '2026-01-01'
-            ],
-        };
-
-        function isWorkingDay(date) {
-            const year = date.year();
-            const feriados = feriadosPorAnio[year] || [];
-
-            // For turno 1 or 2, Saturday is not a working day
-            if ((turno === '1' || turno === '2') && date.day() === 6) {
-                return false;
-            }
-
-            return date.day() !== 0 && !feriados.includes(date.format('YYYY-MM-DD'));
-        }
-
-        function calculatePreciseEndDate(startDate, totalWorkingDays) {
-            let currentDate = moment(startDate);
-            let workingDaysCount = isWorkingDay(currentDate) ? 1 : 0;
-
-            while (workingDaysCount < totalWorkingDays) {
-                currentDate.add(1, 'days');
-                if (isWorkingDay(currentDate)) {
-                    workingDaysCount++;
-                }
-            }
-            return currentDate;
-        }
-
-        let endDate = calculatePreciseEndDate(startDate, days);
-        endDateInput.val(endDate.format('YYYY-MM-DD'));
-
-        // Calculate back date (reincorporación)
-        function isValidBackDate(date, turno) {
-            const year = date.year();
-            const feriados = feriadosPorAnio[year] || [];
-
-            // Sábado (6) y domingo (0) no válidos para turno 1 o 2
-            if ((turno === '0' || turno === '1' || turno === '2') && (date.day() === 0 || date.day() === 6)) {
-                return false;
-            }
-
-            return !feriados.includes(date.format('YYYY-MM-DD'));
-        }
-
-        let backDate = moment(endDate).add(1, 'days');
-        while (!isValidBackDate(backDate, turno)) {
-            backDate.add(1, 'days');
-        }
-        backDateInput.val(backDate.format('YYYY-MM-DD'));
+    if (!startDate.isValid() || isNaN(days)) {
+        return;
     }
+
+    const feriadosPorAnio = {
+    2025: [
+        '2025-01-01', '2025-02-03', '2025-03-17', '2025-05-01',
+        '2025-09-16', '2025-11-17', '2025-12-25'
+    ],
+    2026: [
+        '2026-01-01', '2026-02-02', '2026-03-16', '2026-05-01',
+        '2026-09-16', '2026-11-16', '2026-12-25'
+    ],
+    2027: [
+        '2027-01-01', // Año Nuevo
+        '2027-02-01', // Día de la Constitución
+        '2027-03-15', // Natalicio de Benito Juárez
+        '2027-05-01', // Día del Trabajo
+        '2027-06-06', // Jornada electoral
+        '2027-09-16', // Independencia de México
+        '2027-11-15', // Revolución Mexicana
+        '2027-12-25'  // Navidad
+    ]
+};
+
+    function isWorkingDay(date) {
+        const year = date.year();
+        const feriados = feriadosPorAnio[year] || [];
+        const dateString = date.format('YYYY-MM-DD');
+
+        // Para turno 0, sábado y domingo no son laborables
+        if (turno === '0' && (date.day() === 0 || date.day() === 6)) {
+            return false;
+        }
+        
+        // Para turno 1, solo domingo no es laborable
+        if (turno === '1' && date.day() === 0) {
+            return false;
+        }
+        
+        // Para turno 2, sábado y domingo no son laborables (igual que turno 0)
+        if (turno === '2' && (date.day() === 0 || date.day() === 6)) {
+            return false;
+        }
+
+        return !feriados.includes(dateString);
+    }
+
+    function calculatePreciseEndDate(startDate, totalWorkingDays) {
+        let currentDate = moment(startDate);
+        let workingDaysCount = 0;
+
+        while (workingDaysCount < totalWorkingDays) {
+            if (isWorkingDay(currentDate)) {
+                workingDaysCount++;
+            }
+            // Solo avanzamos si aún no hemos alcanzado el total
+            if (workingDaysCount < totalWorkingDays) {
+                currentDate.add(1, 'days');
+            }
+        }
+        return currentDate;
+    }
+
+    let endDate = calculatePreciseEndDate(startDate, days);
+    console.log("Fecha fin calculada:", endDate.format('YYYY-MM-DD'));
+    endDateInput.val(endDate.format('YYYY-MM-DD'));
+
+    // Calculate back date (reincorporación)
+    function isValidBackDate(date, turno) {
+        return isWorkingDay(date); // Reutilizamos la misma lógica
+    }
+
+    let backDate = moment(endDate).add(1, 'days');
+    while (!isValidBackDate(backDate, turno)) {
+        backDate.add(1, 'days');
+    }
+    console.log("Fecha reincorporación:", backDate.format('YYYY-MM-DD'));
+    backDateInput.val(backDate.format('YYYY-MM-DD'));
+}
 
 
     function editUser() {
@@ -1091,8 +1279,11 @@
         $('input[name="labelDateRequired"]').prop("disabled", false);
         $('input[name="labelDateRequest"]').prop("disabled", false);
         $('#editarSI').prop("hidden", false);
-        $('#genButtonS').attr('hidden', true)
-        $('#genButtonI').attr('hidden', true)
+        $('#genButtonS').attr('hidden', true);
+        $('#genButtonI').attr('hidden', true);
+        $('#motivo_salida').prop("disabled", false);
+        $('#checkRegreso_salida').prop("disabled", false);
+        $('#horaRegreso_salida').prop("disabled", false);
     }
 
     function convertToDateInputFormat(dateString) {
@@ -1136,7 +1327,11 @@
         var userId = index;
         var userData = {
             id: userId,
-            labelDateRequired: $('#editDateRequired').val()
+            fecha_solicitud: $('#editDateRequest').val(),
+            fecha_hora_solicitada: $('#editDateRequired').val(),
+            checkRegreso_salida: $('#checkRegreso_salida').prop('checked') ? 1 : 0,
+            horaRegreso_salida: $('#horaRegreso_salida').val(),
+            motivo_salida: $('#motivo_salida').val()
         };
 
         $.ajax({
@@ -1159,6 +1354,9 @@
                         $.messager.alert('Se realizó la petición', '¡Se actualizo la constancia!', 'info');
                         $('input[name="labelDateRequired"]').prop("disabled", true);
                         $('input[name="labelDateRequest"]').prop("disabled", true);
+                        $('#motivo_salida').prop("disabled", true);
+                        $('#checkRegreso_salida').prop("disabled", true);
+                        $('#horaRegreso_salida').prop("disabled", true);
                         $('#editarSI').prop("hidden", true);
 
                     } else {
@@ -1348,6 +1546,24 @@
             $.messager.alert('Advertencia', 'Ya existe una solicitud en proceso. Debe finalizarla antes de crear otra.', 'warning');
             return; // Detener la ejecución si ya hay una solicitud creada
         }
+
+        modalVacacionesSemanal();
+    }
+    async function modalVacacionesSemanal() {
+        const response = await fetch("vistas/logeado/modales/vacaciones_modal.php");
+        const modalHtml = await response.text();
+        document.getElementById("modal-container").innerHTML = modalHtml;
+
+        const modal = new bootstrap.Modal(document.getElementById('miModal'));
+        modal.show();
+
+        $('#miModal').on('shown.bs.modal', function () {
+            mostrarVacacionesHorizontales();
+        });
+    }
+    function verificacionSolicitudVacaciones() {
+        var rows = $('#userTable2').datagrid('getRows');
+        var switchElement = document.getElementById("switchCheckDefault");
         $.messager.confirm('Confirmación', 'Se creara la solicitud de vacaciones para el empleado' + ' ¿Está seguro?', function (r) {
             if (r) {
                 var employee_number = $('#editID').val();
@@ -1373,11 +1589,16 @@
                             $.messager.alert('Error', respuesta.msg, 'error');
                         } else {
                             if (respuesta.creado) {
-                                if (switchElement.checked) {
-                                    txt_tipo_periodo = 'ADELANTADO';
+                                  const currentYear = new Date().getFullYear();
+                                let txt_tipo_periodo = "";
+                           
+
+                                if (parseInt(respuesta.year_i) !== currentYear) {
+                                    txt_tipo_periodo = "ADELANTADO";
                                 } else {
-                                    txt_tipo_periodo = 'ACTUAL';
+                                    txt_tipo_periodo = "ACTUAL";
                                 }
+
                                 var newRow = {
                                     request_vacation_id: respuesta.id,
                                     estado: 'CREADA',
@@ -1390,8 +1611,12 @@
                                     index: 0,
                                     row: newRow
                                 });
+                                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('miModal'));
+                                modal.hide();
                                 $.messager.alert('Se realizo la petición', 'Se creo la nueva solicitud!', 'info');
                             } else {
+                                const modal = bootstrap.Modal.getOrCreateInstance(document.getElementById('miModal'));
+                                modal.hide();
                                 $.messager.alert('Error', respuesta.msg, 'error');
                             }
                         }
@@ -1399,6 +1624,107 @@
                 });
             }
         });
+    }
+    function mostrarVacacionesHorizontales() {
+        var row = $('#userTable').datagrid('getSelected');
+
+        $.messager.progress({
+            title: 'Cargando',
+            msg: 'Obteniendo datos de vacaciones...'
+        });
+        $.ajax({
+            url: 'index.php?c=vacaciones&m=consultarVacacionesSemanal',
+            type: 'POST',
+            dataType: 'json',
+            data: {
+                role_name: row.role_name,
+                fecha_consulta: new Date().toISOString().split('T')[0] // Fecha actual
+            },
+            cache: false,
+            success: function (respuesta) {
+                $.messager.progress('close');
+                if (respuesta.error) {
+                    $.messager.alert('Error', 'No se pudieron obtener las vacaciones.', 'error');
+                    return;
+                }
+
+
+                const fechasSemana = getFechasSemanaActual();
+
+                // a) Mostrar rango de semana en el título del modal
+                const fechas = Object.values(fechasSemana);
+                const semanaInicio = fechas[0].fechaISO;
+                const semanaFin = fechas[6].fechaISO;
+                $('#title_modal_vc').text(`Vacaciones del ${semanaInicio} al ${semanaFin}`);
+
+                // b) Mostrar fecha junto a cada nombre del día
+                for (const [dia, info] of Object.entries(fechasSemana)) {
+                    const id = 'fecha-' + dia.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+                    const span = document.getElementById(id);
+                    if (span) span.textContent = `(${info.texto})`;
+                }
+
+                // Limpiar los contenedores de cada día
+                const diasIds = {
+                    "Lunes": "lunes-lista",
+                    "Martes": "martes-lista",
+                    "Miércoles": "miercoles-lista",
+                    "Jueves": "jueves-lista",
+                    "Viernes": "viernes-lista",
+                    "Sábado": "sabado-lista",
+                    "Domingo": "domingo-lista"
+                };
+
+                // Limpiar cada div
+                for (const id of Object.values(diasIds)) {
+                    document.getElementById(id).innerHTML = '';
+                }
+
+                // Llenar con los datos recibidos
+                respuesta.dias.forEach(dia => {
+                    const containerId = diasIds[dia.nombre];
+                    const container = document.getElementById(containerId);
+
+                    if (!container) return;
+
+                    if (dia.empleados.length === 0) {
+                        container.innerHTML = '<div class="sin-vacaciones">Sin vacaciones</div>';
+                    } else {
+                        dia.empleados.forEach(empleado => {
+                            const badge = document.createElement('div');
+                            badge.className = 'empleado-badge';
+                            badge.innerText = `${empleado.nombre} - ${empleado.rol}`;
+                            container.appendChild(badge);
+                        });
+                    }
+                });
+            },
+            error: function (jqXHR, textStatus, errorThrown) {
+                $.messager.progress('close');
+                $.messager.alert('Error', 'Error al cargar los datos: ' + textStatus, 'error');
+            }
+        });
+    }
+    function getFechasSemanaActual() {
+        const hoy = new Date();
+        const diaSemana = hoy.getDay(); // 0 (domingo) - 6 (sábado)
+        const lunes = new Date(hoy);
+        lunes.setDate(hoy.getDate() - ((diaSemana + 6) % 7)); // Lunes
+
+        const dias = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+        const fechas = {};
+
+        for (let i = 0; i < 7; i++) {
+            const d = new Date(lunes);
+            d.setDate(lunes.getDate() + i);
+            const iso = d.toISOString().split('T')[0]; // yyyy-mm-dd
+            fechas[dias[i]] = {
+                fechaISO: iso,
+                texto: d.toLocaleDateString('es-MX', { day: '2-digit', month: 'short' })
+            };
+        }
+
+        return fechas;
     }
 
     //COLORES DE CELDAS
@@ -1518,6 +1844,9 @@
                     $('#editFormVac').prop('hidden', true);
                     $('input[name="labelDateRequired"]').prop("disabled", true);
                     $('input[name="labelDateRequest"]').prop("disabled", true);
+                    $('#motivo_salida').prop("disabled", true);
+                    $('#checkRegreso_salida').prop("disabled", true);
+                    $('#horaRegreso_salida').prop("disabled", true);
                     $('#genButton').attr('hidden', true)
                     $('#genButtonI').attr('hidden', true);
                     $('#genButtonS').attr('hidden', true);
@@ -1530,6 +1859,9 @@
                     $('#editFormVac').prop('hidden', true);
                     $('input[name="labelDateRequired"]').prop("disabled", true);
                     $('input[name="labelDateRequest"]').prop("disabled", true);
+                    $('#motivo_salida').prop("disabled", true);
+                    $('#checkRegreso_salida').prop("disabled", true);
+                    $('#horaRegreso_salida').prop("disabled", true);
                     $('#genButton').attr('hidden', true)
                     $('#genButtonI').attr('hidden', true);
                     $('#genButtonS').attr('hidden', true);
@@ -1542,6 +1874,9 @@
                     $('#editFormVac').prop('hidden', true);
                     $('input[name="labelDateRequired"]').prop("disabled", true);
                     $('input[name="labelDateRequest"]').prop("disabled", true);
+                    $('#motivo_salida').prop("disabled", true);
+                    $('#checkRegreso_salida').prop("disabled", true);
+                    $('#horaRegreso_salida').prop("disabled", true);
                     $('#genButton').attr('hidden', true)
                     $('#genButtonI').attr('hidden', true);
                     $('#genButtonS').attr('hidden', true);
@@ -1622,94 +1957,99 @@
     }
 
     function cargarDias() {
-        var row = $('#userTable').datagrid('getSelected');
-        var employee_number = row.employee_number_id;
-        var switchElement = document.getElementById("switchCheckDefault");
-        let diasSolicitados;
-        $.ajax({
-            url: 'index.php?c=vacaciones&m=consultarSolicitudes',
-            type: 'GET',
-            dataType: 'json',
-            data: {
-                employee_number: employee_number,
-                preev_year: switchElement.checked
-            },
-            cache: false,
-            success: function (respuesta) {
-                if (respuesta.error === true) {
-                    $.messager.alert('Error', respuesta.msg, 'error');
+    var row = $('#userTable').datagrid('getSelected');
+    var employee_number = row.employee_number_id;
+    var switchElement = document.getElementById("switchCheckDefault");
+    let diasSolicitados;
+    
+    $.ajax({
+        url: 'index.php?c=vacaciones&m=consultarSolicitudes',
+        type: 'GET',
+        dataType: 'json',
+        data: {
+            employee_number: employee_number,
+            preev_year: switchElement.checked
+        },
+        cache: false,
+        success: function (respuesta) {
+            if (respuesta.error === true) {
+                $.messager.alert('Error', respuesta.msg, 'error');
+            } else {
+                diasSolicitados = respuesta.count;
+                
+                let fechaStr = row.hire_date;
+                let [fecha, hora] = fechaStr.split(" ");
+                let [dia, mes, anio] = fecha.split("/");
+                let fechaISO = `${anio}-${mes}-${dia}`;
+                let fechaInicial = new Date(fechaISO + 'T00:00:00');
+                
+                let fechaCalculo;
+                
+                if (switchElement.checked) {
+                    // Calcular para el próximo aniversario
+                    let fechaActual = new Date();
+                    let anioActual = fechaActual.getFullYear();
+                    
+                    fechaCalculo = new Date(anioActual, mes - 1, parseInt(dia));
+                    
+                    if (fechaCalculo <= fechaActual) {
+                        fechaCalculo = new Date(anioActual + 1, mes - 1, parseInt(dia));
+                    }
                 } else {
-                    diasSolicitados = respuesta.count;
-                    let fechaStr = row.hire_date;
-                    let [fecha, hora] = fechaStr.split(" ");
-                    let [dia, mes, anio] = fecha.split("/");
-                    let fechaISO = `${anio}-${mes}-${dia}`;
-                    let fechaInicial = new Date(fechaISO + 'T00:00:00');
-                    let fechaActual;
-                    if (switchElement.checked) {
-                        let anioSiguiente = new Date().getFullYear() + 1;
-                        fechaActual = new Date(`${anioSiguiente}-01-01T00:00:00`);
+                    fechaCalculo = new Date();
+                }
+
+                // Normalizar fechas
+                fechaInicial.setHours(0, 0, 0, 0);
+                fechaCalculo.setHours(0, 0, 0, 0);
+
+                // Calcular la diferencia en meses
+                let diferenciaMeses =
+                    (fechaCalculo.getFullYear() - fechaInicial.getFullYear()) * 12 +
+                    (fechaCalculo.getMonth() - fechaInicial.getMonth());
+
+                if (fechaCalculo.getDate() < fechaInicial.getDate()) {
+                    diferenciaMeses--;
+                }
+
+                // Calcular días de vacaciones
+                let diasVacaciones = 0;
+
+                if (diferenciaMeses >= 6) {
+                    if (diferenciaMeses < 12) {
+                        diasVacaciones = diferenciaMeses;
                     } else {
-                        fechaActual = new Date(); // Fecha actual real
-                    }
-
-                    // Normalizar ambas fechas al inicio del día (00:00:00)
-                    fechaActual.setHours(0, 0, 0, 0);
-                    // Calcular la diferencia en meses
-
-                    let diferenciaMeses =
-                        (fechaActual.getFullYear() - fechaInicial.getFullYear()) * 12 +
-                        (fechaActual.getMonth() - fechaInicial.getMonth());
-
-                    if (fechaActual.getDate() < fechaInicial.getDate()) {
-                        diferenciaMeses--; // No cuenta el mes incompleto
-                    }
-                    // Calcular días de vacaciones según las reglas:
-                    let diasVacaciones = 0;
-
-                    if (diferenciaMeses >= 6) {
-                        // Calcular los años redondeando hacia abajo
                         let diferenciaAnios = Math.floor(diferenciaMeses / 12);
 
                         if (diferenciaAnios >= 1 && diferenciaAnios <= 6) {
                             diasVacaciones = 12 + (diferenciaAnios - 1) * 2;
                         } else if (diferenciaAnios > 6) {
-                            diasVacaciones = 22; // Hasta 6 años
+                            diasVacaciones = 22;
                             let aniosExtra = diferenciaAnios - 6;
                             diasVacaciones += Math.floor(aniosExtra / 5) * 2;
-                        } else {
-                            // Aún no ha cumplido el primer año pero ya pasaron 8 meses
-                            diasVacaciones = 12;
                         }
                     }
+                }
 
-                    // Calcular los días disponibles después de restar los días solicitados
-                    let diasDisponibles = diasVacaciones - diasSolicitados;
+                let diasDisponibles = diasVacaciones - diasSolicitados;
 
-                    if (diasDisponibles == 0 && diferenciaMeses >= 16) {
-                        $('#switch_anio_entrante').show();
-                    }
-                    // Mostrar los días disponibles en la etiqueta correspondiente
+                if (diasDisponibles == 0 && diferenciaMeses >= 16) {
+                    $('#switch_anio_entrante').show();
+                }
+    console.log("3",diasDisponibles);
+                $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
+                $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
 
-                    if (switchElement.checked) {
-                        $('#switch_anio_entrante').show();
-                        $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
-                    } else {
-                        $('h4[name="vacationDays"]').text(diasDisponibles > 0 ? `${diasDisponibles} días` : "0 días");
-                    }
-
-                    $('input[name="labelVacationDaysIn"]').val(diasDisponibles);
-
-                    if (diasDisponibles == 0) {
-                        $('#solicitarVac').linkbutton('disable');
-                    } else {
-                        $('#solicitarVac').attr('hidden', false);
-                        $('#solicitarVac').linkbutton('enable');
-                    }
+                if (diasDisponibles == 0) {
+                    $('#solicitarVac').linkbutton('disable');
+                } else {
+                    $('#solicitarVac').attr('hidden', false);
+                    $('#solicitarVac').linkbutton('enable');
                 }
             }
-        });
-    }
+        }
+    });
+}
 </script>
 
 <body>
@@ -1745,12 +2085,16 @@
                                 <input type="text" class="form-control" id="editName" name="labelName" disabled>
                             </div>
 
-
                             <div class="row mb-2">
                                 <div class="col-sm-4">
                                     <p class="mb-0">Fecha de ingreso:</p>
                                     <input type="text" class="form-control" id="editHireDate" name="labelHireDate"
                                         readonly disabled>
+                                </div>
+                                  <div class="col-sm-3" id="divEstado">
+                                    <p class="mb-0">Estado:</p>
+                                    <input type="text" class="form-control bg-warning text-white" id="emp_change"
+                                        disabled value="Activo">
                                 </div>
                                 <div class="col-sm-3">
                                     <p class="mb-0">Genero:</p>
@@ -1956,8 +2300,8 @@
                                     <select id="editTurno" name="labelTurno" class="form-select"
                                         onchange="calculateEndDate()" disabled>
                                         <option value="0">Matutino</option>
-                                        <option value="1">Nocturno</option>
                                         <option value="2">Mixto</option>
+                                        <option value="1">Sabatino</option>
                                     </select>
                                 </div>
                             </div>
@@ -2027,6 +2371,31 @@
                                     <input type="date" class="form-control" id="editDateRequest" name="labelDateRequest"
                                         disabled>
                                 </div>
+                                <!-- ¿Regreso? -->
+                                <div class="col-12" id="cont_check">
+                                    <div class="form-check">
+                                        <input class="form-check-input" type="checkbox" id="checkRegreso_salida"
+                                            onclick="toggleHoraRegreso_Salida()" disabled>
+                                        <label class="form-check-label" for="checkRegreso_salida">
+                                            ¿Regreso?
+                                        </label>
+                                    </div>
+                                </div>
+
+                                <!-- Hora de regreso (oculto por defecto) -->
+                                <div class="col-12" id="horaRegresoContainer_salida" style="display: none;">
+                                    <label for="horaRegreso_salida" class="form-label">Hora de regreso</label>
+                                    <input type="time" class="form-control" id="horaRegreso_salida"
+                                        name="horaRegreso_salida" disabled>
+                                </div>
+                                <!--Motivo -->
+                                <div class="col-12">
+                                    <label for="motivo_salida" class="form-label">Motivo</label>
+                                    <textarea class="form-control" id="motivo_salida" name="motivo_salida" rows="3"
+                                        placeholder="Escribe el motivo" disabled></textarea>
+                                </div>
+
+
                             </div>
 
                             <iframe id="doc_formato" src="" width="100%" height="600px" class="mb-3"></iframe>
@@ -2077,3 +2446,4 @@
         onclick="cambiarEstadoSIFunc()">Cambiar</button>
     <button type="button" class="btn btn-danger" onclick="$('#userDialogEstado').dialog('close')">Cancelar</button>
 </div>
+<div id="modal-container"></div>

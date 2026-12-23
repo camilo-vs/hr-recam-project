@@ -25,7 +25,7 @@ class login_model
                 'activo' => false
             );
         } else {
-            mysqli_select_db($this->db, "hr_system");
+            mysqli_select_db($this->db, "db1qjlourbzb98");
             // Preparar y ejecutar la consulta para obtener el hash de la contraseña y otros datos
             $sql = "SELECT id, name, user_type, password FROM users WHERE name = ?";
             $stmt = mysqli_prepare($this->db, $sql);
@@ -95,7 +95,7 @@ class login_model
             );
         }
         $usuario = trim($data['usuario']);  // Usar 'usuario' en lugar de 'name' aquí también
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
         // Preparar la consulta SQL para verificar si el usuario existe
         $sql = "SELECT COUNT(id) as total FROM users WHERE name = ?"; 
         $stmt = mysqli_prepare($this->db, $sql);

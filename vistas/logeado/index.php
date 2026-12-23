@@ -1,270 +1,213 @@
-<body>
-  <div class="container py-5">
-    <div class="container-xxl flex-grow-1 container-p-y">
-      <div class="row">
-        <div class="col-lg-12 mb-4 order-0">
-          <div class="card">
-            <div class="d-flex align-items-end row">
-              <div class="col-sm-7">
-                <div class="card-body">
-                  <h5 class="card-title text-primary">Bienvenido <?= $_SESSION['usuario'] ?>!</h5>
-                  <p class="mb-4">
-                    Revisa las solicitudes de vacaciones
-                  </p>
+<script>
+  $(document).ready(function () {
+    //CONSULTAS DE INICIO
+    $.ajax({
+      url: 'index.php?c=cambios&m=consultarInicio',
+      type: 'POST',
+      dataType: 'json',
+      success: function (respuesta) {
+        console.log(respuesta);
+        $('#t_vaca').datagrid('loadData', respuesta.vacacional.registros);
+        $('#t_ingreso').datagrid('loadData', respuesta.ingreso.registros);
+        $('#t_salida').datagrid('loadData', respuesta.salida.registros);
+        $('#t_alta_baja').datagrid('loadData', respuesta.ultimos_empleados.registros);
+        $('#t_ulti_empresa').datagrid('loadData', respuesta.cambios_empresa.registros);
+      },
+      error: function () {
+        $.messager.alert('Error', 'Hubo un problema al procesar la solicitud.', 'error');
+      }
+    });
+  });
 
-                  <a href="javascript:;" class="btn btn-sm btn-outline-primary">Comenzar</a>
-                </div>
-              </div>
 
+  //COLORES DE CELDAS
+  $(function () {
+    var dg_vacaciones = $('#t_vaca');
+
+    // Definir el estilo dinámico en base a la columna 'estado' tabla VACACIONES
+    var estadoCol = dg_vacaciones.datagrid('getColumnOption', 'estado');
+    estadoCol.styler = function (value, row, index) {
+      if (value === 'CREADA') {
+        return 'background-color: black; color: white; font-weight: bold;';
+      } else if (value === 'PROCESO') {
+        return 'background-color: orange; color: white; font-weight: bold;';
+      } else if (value === 'APROBADA') {
+        return 'background-color: green; color: white; font-weight: bold;';
+      } else if (value === 'RECHAZADA') {
+        return 'background-color: red; color: white; font-weight: bold;';
+      } else {
+        return '';
+      }
+    };
+
+
+    var dg_ingreso = $('#t_ingreso');
+
+    // Definir el estilo dinámico en base a la columna 'estado' tabla VACACIONES
+    var estadoCol = dg_ingreso.datagrid('getColumnOption', 'estado');
+    estadoCol.styler = function (value, row, index) {
+      if (value === 'CREADA') {
+        return 'background-color: black; color: white; font-weight: bold;';
+      } else if (value === 'PROCESO') {
+        return 'background-color: orange; color: white; font-weight: bold;';
+      } else if (value === 'APROBADA') {
+        return 'background-color: green; color: white; font-weight: bold;';
+      } else if (value === 'RECHAZADA') {
+        return 'background-color: red; color: white; font-weight: bold;';
+      } else {
+        return '';
+      }
+    };
+
+
+    var dg_salida = $('#t_salida');
+
+    // Definir el estilo dinámico en base a la columna 'estado' tabla VACACIONES
+    var estadoCol = dg_salida.datagrid('getColumnOption', 'estado');
+    estadoCol.styler = function (value, row, index) {
+      if (value === 'CREADA') {
+        return 'background-color: black; color: white; font-weight: bold;';
+      } else if (value === 'PROCESO') {
+        return 'background-color: orange; color: white; font-weight: bold;';
+      } else if (value === 'APROBADA') {
+        return 'background-color: green; color: white; font-weight: bold;';
+      } else if (value === 'RECHAZADA') {
+        return 'background-color: red; color: white; font-weight: bold;';
+      } else {
+        return '';
+      }
+    };
+
+    var dg_ulti_emp = $('#t_ulti_empresa');
+
+    var NewCom = dg_ulti_emp.datagrid('getColumnOption', 'new_company');
+    NewCom.styler = function (value) {
+      if (value === 'GPI') return 'background-color: #577bea; color: white; font-weight: bold;';
+      if (value === 'RECAM') return 'background-color: #f5b041; color: white; font-weight: bold;';
+      if (value === 'RECAM - GPI') return 'background-color: #cc25e3; color: white; font-weight: bold;';
+      return '';
+    };
+
+    var PrevCom = dg_ulti_emp.datagrid('getColumnOption', 'previous_company');
+    PrevCom.styler = NewCom.styler;
+
+    var dgEstado = $('#t_alta_baja');
+    var statusCol = dgEstado.datagrid('getColumnOption', 'estado');
+    statusCol.styler = function (value) {
+      if (value === 'ACTIVO') return 'background-color: #28a745; color: white; font-weight: bold;';
+      if (value === 'BAJA') return 'background-color: #dc3545; color: white; font-weight: bold;';
+      return '';
+    };
+
+    dg_salida.datagrid('reload');
+    dg_ingreso.datagrid('reload');
+    dg_vacaciones.datagrid('reload');
+    dg_ulti_emp.datagrid('reload');
+    dgEstado.datagrid('reload');
+  });
+</script>
+
+
+<div class="container py-4">
+  <!-- Bienvenida -->
+  <div class="alert alert-primary mb-4" role="alert">
+    <h4 class="alert-heading">Bienvenido <?= $_SESSION['usuario'] ?>!</h4>
+  </div>
+
+  <!-- Fila de 3 tarjetas -->
+  <div class="row g-4">
+    <!-- Constancias con pestañas -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <strong>Últimas Constancias Generadas</strong>
+        </div>
+        <div class="card-body p-2">
+          <div class="easyui-tabs" style="width:100%;height:300px;">
+            <div title="Vacaciones" style="padding:10px">
+              <table id="t_vaca" class="easyui-datagrid" style="width:100%;height:220px"
+                data-options="singleSelect:true,fitColumns:true">
+                <thead>
+                  <tr>
+                    <th field="employee_name" width="50">Empleado</th>
+                    <th field="request_date" width="20" align="center">Fecha Regreso</th>
+                    <th field="estado" width="15" align="center">Estado</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+            <div title="Ingreso" style="padding:10px">
+              <table id="t_ingreso" class="easyui-datagrid" style="width:100%;height:220px"
+                data-options="singleSelect:true,fitColumns:true">
+                <thead>
+                  <tr>
+                    <th field="employee_name" width="50">Empleado</th>
+                    <th field="required_date" width="20" align="center">Fecha</th>
+                    <th field="estado" width="15" align="center">Estado</th>
+                  </tr>
+                </thead>
+              </table>
+            </div>
+            <div title="Salida" style="padding:10px">
+              <table id="t_salida" class="easyui-datagrid" style="width:100%;height:220px"
+                data-options="singleSelect:true,fitColumns:true">
+                <thead>
+                  <tr>
+                    <th field="employee_name" width="50">Empleado</th>
+                    <th field="required_date" width="20" align="center">Fecha</th>
+                    <th field="estado" width="15" align="center">Estado</th>
+                  </tr>
+                </thead>
+              </table>
             </div>
           </div>
         </div>
       </div>
     </div>
-    <div class="row">
-  <!-- Estadísticas de Solicitudes -->
-  <div class="col-md-6 col-lg-4 col-xl-4 order-0 mb-4">
-    <div class="card h-100">
-      <div class="card-header d-flex align-items-center justify-content-between pb-0">
-        <div class="card-title mb-0">
-          <h5 class="m-0 me-2">Estadísticas de Solicitudes</h5>
-          <small class="text-muted">Total: 42.82k solicitudes</small>
+
+    <!-- Últimas interacciones -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <strong>Últimos cambios de empresa</strong>
         </div>
-        <div class="dropdown">
-          <button
-            class="btn p-0"
-            type="button"
-            id="estadisticasSolicitudes"
-            data-bs-toggle="dropdown"
-            aria-haspopup="true"
-            aria-expanded="false">
-            <i class="bx bx-dots-vertical-rounded"></i>
-          </button>
-          <div class="dropdown-menu dropdown-menu-end" aria-labelledby="estadisticasSolicitudes">
-            <a class="dropdown-item" href="javascript:void(0);">Seleccionar todo</a>
-            <a class="dropdown-item" href="javascript:void(0);">Actualizar</a>
-            <a class="dropdown-item" href="javascript:void(0);">Compartir</a>
-          </div>
+        <div class="card-body p-2">
+          <table id="t_ulti_empresa" class="easyui-datagrid" style="width:100%;height:300px"
+            data-options="fitColumns:true,singleSelect:true">
+            <thead>
+              <tr>
+                <th field="name" width="50">Nombre</th>
+                <th field="previous_company" width="25" align="center">Emp Anti</th>
+                <th field="new_company" width="25" align="center">Emp Nueva</th>
+                <th field="change_date" width="20">Fecha</th>
+              </tr>
+            </thead>
+          </table>
         </div>
       </div>
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center mb-3">
-          <div class="d-flex flex-column align-items-center gap-1">
-            <h2 class="mb-2">8,258</h2>
-            <span>Solicitudes Totales</span>
-          </div>
-          <div id="orderStatisticsChart"></div>
+    </div>
+
+    <!-- Últimos usuarios -->
+    <div class="col-md-6">
+      <div class="card h-100">
+        <div class="card-header">
+          <strong>Últimos Usuarios (Altas y Bajas)</strong>
         </div>
-        <ul class="p-0 m-0">
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <span class="avatar-initial rounded bg-label-primary"><i class="bx bx-log-in"></i></span>
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <h6 class="mb-0">Ingreso</h6>
-                <small class="text-muted">Nuevas contrataciones</small>
-              </div>
-              <div class="user-progress">
-                <small class="fw-semibold">3.2k</small>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <span class="avatar-initial rounded bg-label-danger"><i class="bx bx-log-out"></i></span>
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <h6 class="mb-0">Salida</h6>
-                <small class="text-muted">Retiros y desvinculaciones</small>
-              </div>
-              <div class="user-progress">
-                <small class="fw-semibold">1.5k</small>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <span class="avatar-initial rounded bg-label-warning"><i class="bx bx-calendar"></i></span>
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <h6 class="mb-0">Vacaciones</h6>
-                <small class="text-muted">Solicitudes aprobadas</small>
-              </div>
-              <div class="user-progress">
-                <small class="fw-semibold">2.3k</small>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex">
-            <div class="avatar flex-shrink-0 me-3">
-              <span class="avatar-initial rounded bg-label-info"><i class="bx bx-time-five"></i></span>
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <h6 class="mb-0">Permisos</h6>
-                <small class="text-muted">Justificados y no justificados</small>
-              </div>
-              <div class="user-progress">
-                <small class="fw-semibold">1.2k</small>
-              </div>
-            </div>
-          </li>
-        </ul>
+        <div class="card-body p-2">
+          <table id="t_alta_baja" class="easyui-datagrid" style="width:100%;height:300px"
+            data-options="fitColumns:true,singleSelect:true">
+            <thead>
+              <tr>
+                <th field="name" width="70">Nombre</th>
+                <th field="estado" width="25" align="center">Estado</th>
+                <th field="change_date" width="20" align="center">Fecha</th>
+              </tr>
+            </thead>
+            <tbody>
+            </tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
-  <!--/ Estadísticas de Solicitudes -->
-
-  <!-- Visión General -->
-  <div class="col-md-6 col-lg-4 order-1 mb-4">
-    <div class="card h-100">
-      <div class="card-header">
-        <ul class="nav nav-pills" role="tablist">
-          <li class="nav-item">
-            <button
-              type="button"
-              class="nav-link active"
-              role="tab"
-              data-bs-toggle="tab"
-              data-bs-target="#navs-tabs-line-card-ingresos"
-              aria-controls="navs-tabs-line-card-ingresos"
-              aria-selected="true">
-              Ingresos
-            </button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" role="tab">Salidas</button>
-          </li>
-          <li class="nav-item">
-            <button type="button" class="nav-link" role="tab">Balance</button>
-          </li>
-        </ul>
-      </div>
-      <div class="card-body px-0">
-        <div class="tab-content p-0">
-          <div class="tab-pane fade show active" id="navs-tabs-line-card-ingresos" role="tabpanel">
-            <div class="d-flex p-4 pt-3">
-              <div class="avatar flex-shrink-0 me-3">
-                <img src="assets/img/icons/unicons/wallet.png" alt="Usuario" />
-              </div>
-              <div>
-                <small class="text-muted d-block">Total Registrado</small>
-                <div class="d-flex align-items-center">
-                  <h6 class="mb-0 me-1">4,591</h6>
-                  <small class="text-success fw-semibold">
-                    <i class="bx bx-chevron-up"></i>
-                    42.9%
-                  </small>
-                </div>
-              </div>
-            </div>
-            <div id="incomeChart"></div>
-            <div class="d-flex justify-content-center pt-4 gap-2">
-              <div class="flex-shrink-0">
-                <div id="expensesOfWeek"></div>
-              </div>
-              <div>
-                <p class="mb-n1 mt-1">Solicitudes esta semana</p>
-                <small class="text-muted">+120 más que la semana pasada</small>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!--/ Visión General -->
-
-  <!-- Transacciones -->
-  <div class="col-md-6 col-lg-4 order-2 mb-4">
-    <div class="card h-100">
-      <div class="card-header d-flex align-items-center justify-content-between">
-        <h5 class="card-title m-0 me-2">Historial de Solicitudes</h5>
-        <div class="dropdown">
-          <button
-            class="btn p-0"
-            type="button"
-            id="historialSolicitudes"
-            data-bs-toggle="dropdown"
-            aria-haspopup="true"
-            aria-expanded="false">
-            <i class="bx bx-dots-vertical-rounded"></i>
-          </button>
-          <div class="dropdown-menu dropdown-menu-end" aria-labelledby="historialSolicitudes">
-            <a class="dropdown-item" href="javascript:void(0);">Últimos 28 días</a>
-            <a class="dropdown-item" href="javascript:void(0);">Último mes</a>
-            <a class="dropdown-item" href="javascript:void(0);">Último año</a>
-          </div>
-        </div>
-      </div>
-      <div class="card-body">
-        <ul class="p-0 m-0">
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <img src="assets/img/icons/unicons/cc-warning.png" alt="Ingreso" class="rounded" />
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <small class="text-muted d-block mb-1">Ingreso</small>
-                <h6 class="mb-0">Juan Pérez</h6>
-              </div>
-              <div class="user-progress d-flex align-items-center gap-1">
-                <h6 class="mb-0">Aprobado</h6>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <img src="assets/img/icons/unicons/cc-warning.png" alt="Salida" class="rounded" />
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <small class="text-muted d-block mb-1">Salida</small>
-                <h6 class="mb-0">Ana Torres</h6>
-              </div>
-              <div class="user-progress d-flex align-items-center gap-1">
-                <h6 class="mb-0">Pendiente</h6>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex mb-4 pb-1">
-            <div class="avatar flex-shrink-0 me-3">
-              <img src="assets/img/icons/unicons/cc-warning.png" alt="Vacaciones" class="rounded" />
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <small class="text-muted d-block mb-1">Vacaciones</small>
-                <h6 class="mb-0">Luis García</h6>
-              </div>
-              <div class="user-progress d-flex align-items-center gap-1">
-                <h6 class="mb-0">Aprobado</h6>
-              </div>
-            </div>
-          </li>
-          <li class="d-flex">
-            <div class="avatar flex-shrink-0 me-3">
-              <img src="assets/img/icons/unicons/cc-warning.png" alt="Permiso" class="rounded" />
-            </div>
-            <div class="d-flex w-100 flex-wrap align-items-center justify-content-between gap-2">
-              <div class="me-2">
-                <small class="text-muted d-block mb-1">Permiso</small>
-                <h6 class="mb-0">Marta López</h6>
-              </div>
-              <div class="user-progress d-flex align-items-center gap-1">
-                <h6 class="mb-0">Rechazado</h6>
-              </div>
-            </div>
-          </li>
-        </ul>
-      </div>
-    </div>
-  </div>
-  <!--/ Transacciones -->
 </div>
-
-  </div>
-  <!-- / Content -->

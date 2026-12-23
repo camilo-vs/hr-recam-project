@@ -12,7 +12,7 @@ class usuarios_model
 
     public function consultarUsuarios()
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         $sql = "SELECT
                 user.id,
@@ -22,13 +22,14 @@ class usuarios_model
                     WHEN user.active = 2 THEN 'BAJA'
                     ELSE 'Desconocido'
                 END AS estado,
-                UPPER(user_type.name) AS user_type,
+                user_type.name AS user_type,
                 DATE_FORMAT(user.creation_date, '%d/%m/%Y %H:%i:%s') AS creation_date,
                 (SELECT UPPER(name) FROM users WHERE id = user.created_by) created_by,
                  DATE_FORMAT(user.update_date, '%d/%m/%Y %H:%i:%s') AS update_date,
                 (SELECT UPPER(name) FROM users WHERE id = user.updated_by) updated_by
                 FROM users user inner join user_types user_type on user.user_type = user_type.user_type_id
                 ORDER BY user.creation_date DESC";
+                
         $result = mysqli_query($this->db, $sql);
 
         if ($result) {
@@ -57,7 +58,7 @@ class usuarios_model
 
     public function crearUsuario($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         $consultarExistencia = $this->consultarExistencia($data['username']);
         if ($consultarExistencia['error']) {
@@ -91,7 +92,6 @@ class usuarios_model
                 $values .= "" . $_SESSION['id'] . ",";
                 $values .= "1,";
                 $values = rtrim($values, ',');
-
 
                 $sql = "INSERT INTO users (
                         name, 
@@ -134,7 +134,7 @@ class usuarios_model
 
     public function editarUsuario($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         $consultarExistencia = $this->consultarExistencia($data['username']);
         if ($consultarExistencia['error']) {
@@ -201,7 +201,7 @@ class usuarios_model
     public function cambiarEstado($data)
     {
 
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
@@ -243,7 +243,7 @@ class usuarios_model
     
     public function consultarExistencia($nombre)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
         $condicion = '';
         $condicion .= " AND name LIKE '" . $nombre . "'";
 
@@ -273,7 +273,7 @@ class usuarios_model
 
     public function validarNombre($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
         $condicion = '';
         $condicion .= " AND name LIKE '" . $data['name'] . "'";
 

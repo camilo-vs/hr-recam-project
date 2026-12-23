@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CONTRATO INDIVIDUAL DE TRABAJO INDETERMINADO</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        line-height: 1.6;
+        margin: 20px;
+        text-align: justify;
+      }
+      h1,
+      h2 {
+        text-align: center;
+      }
+      .underline {
+        text-decoration: underline;
+      }
+      .center {
+        text-align: center;
+      }
+      .signature {
+        display: flex;
+        justify-content: space-between;
+        margin-top: 50px;
+      }
+      .signature-box {
+        width: 45%;
+        border-top: 1px solid black;
+        text-align: center;
+        padding-top: 10px;
+      }
+      .signature-table {
+        width: 100%;
+        margin-top: 50px;
+        table-layout: fixed;
+      }
+
+      .signature-cell {
+        width: 50%;
+        text-align: center;
+        vertical-align: top;
+      }
+
+      .signature-line {
+        border-top: 1px solid black;
+        margin-top: 30px;
+        padding-top: 10px;
+        display: inline-block;
+        width: 80%;
+      }
+
+      .signature-cell p {
+        font-size: 10px;
+        margin: 2px 0;
+      }
+      p,
+      li {
+        font-size: 10px;
+        line-height: 1.2; /* Reduce el espacio entre líneas */
+        margin-top: 2px; /* Margen superior muy pequeño */
+        margin-bottom: 2px; /* Margen inferior muy pequeño */
+      }
+
+      .contract-title {
+        text-align: center;
+        margin-bottom: 0;
+        padding-bottom: 0;
+      }
+      .contract-header {
+        margin-top: 0;
+        padding-top: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <p class="contract-title">CONTRATO DE TRABAJO</p>
+
+    <p class="contract-header">
+      <strong>CONTRATO INDIVIDUAL DE TRABAJO</strong>
+      QUE CELEBRAN POR UNA PARTE
+      <strong>RECAM LASER INTERNATIONAL S.A. DE C.V.</strong>, REPRESENTADA EN
+      ESTE ACTO POR EL
+      <strong
+        >C.
+        JOSÉ ANDRÉS CASTILLO ALONZO</strong
+      >, COMO ADMINISTRADOR ÚNICO DE DICHA PERSONA MORAL, A QUIEN EN LO SUCESIVO
+      SE LE DENOMINARA
+      <span class="underline">EL <strong>PATRON</strong></span> Y POR LA OTRA EL
+      <strong
+        >C.
+        <?=$nombre_empleado?></strong
+      >
+      Y A QUIEN EN LO SUCESIVO SE LE DENOMINARA
+      <span class="underline">EL <strong>TRABAJADOR,</strong></span> AL TENOR DE
+      LAS SIGUIENTES:
+    </p>
+    <br />
+    <p class="contract-title"><strong>DECLARACIONES</strong></p>
+
+    <p class="contract-header"><strong>A) Declara el PATRÓN:</strong></p>
+    <ol class="contract-header">
+      <li>
+        Ser una Sociedad Mercantil Mexicana, constituida conforme a las leyes
+        del País.
+      </li>
+      <li>
+        <strong>Tener</strong> su <strong>domicilio</strong> en Avenida Las
+        Misiones Número 8, Parque Industrial Bernardo Quintana, El Marques
+        Querétaro, C.P. 76246.
+      </li>
+      <li>
+        <strong>Tener</strong> por Objeto Social el de Fabricación de Productos
+        Metálicos y Corte Laser.
+      </li>
+      <li>
+        Desear utilizar los <strong>servicios</strong> del
+        <strong>TRABAJADOR</strong>, para <strong>desempeñar</strong> el
+        <strong>puesto</strong> de <strong><?= $puesto ?></strong> y las
+        laborares a fines a dicha actividad.
+      </li>
+    </ol>
+
+    <p class="contract-header"><strong>B) Declara el TRABAJADOR:</strong></p>
+    <ol class="contract-header">
+      <li>
+        Haber nacido el día <strong><?= $fecha_nacimiento ?></strong>
+      </li>
+      <li>
+        Tener <strong><?= $edad ?></strong> de edad.
+      </li>
+      <li>
+        Sexo <strong><?= $genero ?>.</strong>
+      </li>
+      <li>
+        Ser originario de <strong><?= $origen ?>.</strong>
+      </li>
+      <li>
+        Tener nacionalidad <strong><?= $nacionalidad ?></strong>.
+      </li>
+      <li>
+        Con Estado Civil: <strong><?= $estado_civil ?></strong>.
+      </li>
+      <li>
+        Tener su <strong>domicilio</strong> ubicado en
+        <?= $direccion ?>
+        Querétaro.
+      </li>
+      <li>
+        Tener los conocimientos y experiencia necesarios para prestar sus
+        <strong>servicios</strong> al EL <strong>PATRON</strong> en el
+        <strong>puesto</strong> de <strong><?= $puesto ?></strong>.
+      </li>
+      <li>
+        Contar con las certificaciones, Cedulas, patentes y demás documentos
+        necesarios para ejercer y desempeñar las actividades propias del puesto
+        para el que se le contrata.
+      </li>
+      <li>
+        Que cuenta con Registro Federal de Contribuyentes (RFC), siendo el
+        <strong><?= $rfc ?></strong>.
+      </li>
+      <li>
+        Que su Clave única de Registro Poblacional (CURP) es
+        <strong><?= $curp ?>.</strong>
+      </li>
+      <li>
+        Que cuenta con número de Seguro Social (IMSS)
+        <strong><?= $nss ?>.</strong>
+      </li>
+    </ol>
+
+    <p class="contract-title"><strong>C L A U S U L A S</strong></p>
+
+    <p>
+      <strong>PRIMERA.</strong> Por el presente contrato de trabajo la empresa
+      contrata los servicios del Trabajador por tiempo INDETERMINADO, el
+      presente contrato empezara a surtir efectos a partir del día
+      <?= $fecha_contrato ?>
+      fecha en la cual el trabajador comenzara a prestar sus servicios al
+      patrón.<br />
+      <strong>SEGUNDA.</strong> El <strong>TRABAJADOR</strong> se obliga a
+      prestar sus servicios personales y de manera subordinada al
+      <strong>PATRON,</strong> consistentes en las siguientes actividades
+      relacionadas al puesto de <strong><?= $puesto ?></strong>, desempeñándolos
+      bajo la dirección y dependencia del <strong>PATRON,</strong> y en general
+      se obliga a realizar todas aquellas actividades que le encomiende el
+      <strong>PATRON</strong>. <br />Dentro de las actividades que realizará el
+      trabajador en la prestación de sus servicios se describen las siguientes,
+      enunciativa más no limitativamente
+    </p>
+    <p><strong>PARA EL PUESTO:</strong></p>
+    <?= $actividades_html ?>
+    <p>
+      Así mismo, el trabajador se obliga a realizar todas y cada una de las
+      encomiendas en las obras de la empresa contratante o patronal, ya sea por
+      conducto del patrón, de los operadores de maquinaria o de los encargados
+      de la planta y supervisores.
+      <br />
+      Mantener en buen estado de conservación la maquinaria, herramientas y
+      enseres necesarios para las actividades productivas, debiendo reportar a
+      la parte patronal las descomposturas o desperfectos de los mismos, son
+      pena de rescisión en caso de que los trabajos se detengan por la
+      indisponibilidad de la maquinaria o herramientas derivadas de las
+      omisiones imputables al trabajador.
+      <br />
+      En caso de Daños a los vehículos, herramientas y muebles o inmueble
+      propiedad del PATRON, causados por negligencia, culpa inexcusable o por
+      dolo por parte del trabajador, este será responsable del pago total y de
+      la reparación de esos daños, lo que incluye el pago de las deducibles o
+      primas de seguros a que hubiere lugar, e independientemente de la posible
+      rescisión de contrato que de estos hechos se derive.
+      <br />
+      Así mismo el trabajador se obliga a realizar las actividades de limpieza y
+      mantenimiento de la maquinaria y herramientas que tenga a su cargo, o las
+      relacionadas con las actividades propias de su puesto que le encomiende el
+      patrón.
+      <br />
+      <strong>TERCERA.</strong> Por sus servicios el
+      <strong>PATRON</strong> pagará al <strong>TRABAJADOR</strong> un salario
+      MENSUAL por la cantidad de
+      <strong
+        >$<?= $salario ?>
+        (<?= $salario_texto ?>)</strong
+      >
+      menos las deducciones correspondientes de ley; salario en el que queda
+      comprendido el pago correspondiente a los días sábados y domingos, así
+      como los días de descanso obligatorio que establece la Ley Federal del
+      Trabajo.<br />
+      <strong>CUARTA.</strong> El salario del TRABAJADOR será pagado por el
+      PATRON los días viernes de cada semana vencida, o los inmediatos hábiles
+      anteriores a los señalados si estos fueran inhábiles; El salario será
+      cubierto al término de la jornada respectiva en el domicilio de la
+      empresa.<br />
+      <strong>QUINTA.</strong> La jornada de trabajo será diurna de 48 horas a
+      la semana, que se realizará mediante un turno de 08 horas efectivas,
+      contando con un espacio de una hora para comer, los horarios de la jornada
+      de trabajo serán determinados por el patrón. La jornada de trabajo será de
+      lunes a sábado de cada semana; El TRABAJADOR conviene expresamente y
+      acepta esta forma de jornada laboral, por lo que el TRABAJADOR también
+      manifiesta aceptar y está conforme con que con esta jornada no se genera
+      ningún tiempo extra de trabajo. De la misma manera EL PATRÓN puede
+      modificar, o establecer turnos para la jornada de labores del TRABAJADOR,
+      solo teniendo la obligación de notificárselo al trabajador. En todo caso,
+      en los horarios de la jornada de trabajo se observará lo que dispone la
+      ley federal del trabajo.
+      <br />
+      El TRABAJADOR tiene como obligación llegar puntualmente a su lugar de
+      trabajo al inicio de cada turno de la jornada laboral, siendo su
+      obligación marcar o registrarse personalmente a su tarjeta, lista de
+      asistencia o cualquier otro control que implante el PATRÓN dentro de la
+      empresa, también tiene la obligación de registrar personalmente su salida
+      de alimento y regreso de los mismos, así como al final de la jornada de
+      labores. Cuando EL TRABAJADOR se presente con retardo superior a 15
+      minutos a sus labores será potestativo de la empresa admitirlo a laborar,
+      y si lo hace le cubrirá solamente el tiempo efectivo que labore, o de otra
+      forma, siempre y cuando sea posible y la empresa lo consienta, y el
+      trabajador este de acuerdo, se le permitirá al TRABAJADOR reponer el
+      tiempo al final de su jornada de Trabajo. De la misma manera se establece
+      que en caso de que el trabajador acumulé tres retardos de más de 15
+      minutos al inicio de la Jornada de trabajo; o acumule tres retardos de más
+      de 15 Minutos al regreso de su horario para alimentos de cada turno de
+      trabajo, y que los mismos retardos sean dentro de un periodo de 07 siete
+      días, serán computados como una falta, haciéndose el descuento
+      correspondiente.
+      <br />
+      Para el caso de acumular más de 03 faltas en un periodo de 30 días dará
+      causa a recisión del contrato de trabajo sin responsabilidad a la parte
+      patronal.
+      <br />
+      Por cada seis días de trabajo EL TRABAJADOR gozará de un día de descanso
+      con goce de salario, que serán los días domingo de cada semana. EL PATRON
+      podrá cambiar este día de descanso de acuerdo a las necesidades de la
+      producción, debiéndole notificar previamente a EL TRABAJADOR, y el
+      trabajador deberá manifestar su conformidad.
+      <br />
+      <strong>SEXTA.</strong>EL TRABAJADOR tendrá derecho al pago de aguinaldo,
+      que será equivalente a 15 días de salario por año de trabajo, o su
+      proporcionalidad, el cual será pagado antes del día 20 de diciembre de
+      cada año.
+      <br />
+      <strong>SEPTIMA.</strong>El trabajador Disfrutará de un periodo vacacional
+      al cumplir un año de prestación de servicios, dicho periodo será de 12
+      doce días de descanso, y el mismo se incrementará en los mismos términos
+      que establece la Ley Federal del trabajo. Los días de vacaciones deberán
+      de ser tomados en días naturales. EL TRABAJADOR también tendrá Derecho a
+      una prima vacacional de un 25% sobre los salarios que le corresponda por
+      los días vacacionados que tenga Derecho a disfrutar, conforme a la Ley
+      Federal del trabajo. El <strong>TRABAJADOR</strong> se obliga a avisar al
+      <strong>PATRÓN</strong> con un mes de antelación el periodo de tiempo en
+      que desea disfrutar de su periodo vacacional, para que el PATRON lo
+      apruebe y en su caso el contrate a otro dependiente que supla su ausencia
+
+      <strong>OCTAVA</strong>.El trabajador se obliga a someterse y participar
+      en todos los exámenes médicos que la empresa le indique y solicite con la
+      finalidad de preservar su salud física, psíquica y emocional, conforme lo
+      establece la Ley Federal del Trabajo.
+      <br />
+      De la misma manera el trabajador se obliga a someterse y participar en
+      todas las capacitaciones, adiestramientos, entrenamientos, planes y
+      programas de estudio y actualización que la empresa implante y registre
+      ante una autoridad competente y que considere convenientes para el
+      correcto desempeño de las actividades del puesto de trabajador conforme a
+      lo que dispone la Ley Federal del Trabajo.
+      <br />
+      <strong>NOVENA.</strong>EL TRABAJADOR no podrá trabajar tiempo
+      extraordinario sin que el mismo hubiere sido solicitado y autorizado por
+      escrito el PATRON y debido a necesidades de producción. En todo caso el
+      TRABAJADOR deberá estar conforme con laborar dicha jornada extraordinaria
+      y se regirá por lo establecido en la Ley Federal del Trabajo.
+      <br />
+      <strong>DÉCIMA.</strong>El <strong>PATRON</strong> se reserva el derecho a
+      dar por terminado el presente contrato en cualquier tiempo, en caso de que
+      el <strong>TRABAJADOR</strong> no cumpla con las obligaciones que contrae
+      y con las que se derivan de la Ley de la Materia.
+      <br />
+      <strong>DÉCIMA PRIMERA.</strong>La parte patronal proporcionará las
+      herramientas enseres y refacciones que requiera el trabajador para la
+      prestación eficiente del servicio para el cual se contrata.
+      <br />
+      <strong>DÉCIMA SEGUNDA.</strong>El PATRON para seguridad del TRABAJADOR
+      tendrá un botiquín de primeros auxilios, para su disposición en caso de
+      accidente, además que vigilará se cumplan las normas aplicables en materia
+      de seguridad e higiene en la fuente del trabajo.
+      <br />
+      <strong>DÉCIMA TERCERA.</strong>El trabajador, se compromete a presentarse
+      aseado a la fuente de empleo, restituir las refacciones no usadas y
+      conservar en buen estado las herramientas de trabajo, observar buenas
+      costumbres durante su horario de trabajo, comunicar a la patronal de las
+      enfermedades contagiosas que padezca, así como de las deficiencias en el
+      trabajo que advierta y que contribuya a evitar a la fuente de empleo daños
+      y perjuicios.
+      <br />
+      En el mismo sentido el TRABAJADOR se obliga a dejar en orden y en total
+      limpieza su área de trabajo antes de abandonar la misma, al término de su
+      jornada laboral, ante el incumplimiento de esto por más de tres veces en
+      un periodo de siete días tendrá como sanción el descuento de un día de
+      trabajo
+      <br />
+      <strong>DÉCIMA CUARTA.</strong>Queda prohibido a la parte trabajadora,
+      ejecutar actos de manera directa o indirecta, con los que se ponga en
+      riesgo la seguridad o integridad de sus compañeros de trabajo, substraer
+      de la fuente de empleo utensilios o insumos, consumir o presentarse al
+      trabajo habiendo consumido bebidas alcohólicas, estupefacientes,
+      psicotrópicos o cualquier tipo de droga o sustancia que altere su sentidos
+      y consciencia, portar armas prohibidas por la ley, realizar actos
+      inmorales o que alteren el orden en la fuente de trabajo, insultar o
+      agredir a sus compañeros de trabajo, suspender o abandonar labores sin
+      autorización de la patronal, hacer colectas en el establecimiento y en
+      horas de trabajo, usar los utensilios o herramientas de trabajo para un
+      fin distinto para el que están destinados, hacer propaganda política o
+      religiosa en los lugares y horas de trabajo, y todos aquellos actos o
+      hechos en los que se haga o pretenda traer perjuicio a la parte patronal o
+      fuente de empleo.
+      <br />
+      <strong>DÉCIMA QUINTA.</strong>El <strong>TRABAJADOR</strong> se obliga a
+      guardar escrupulosamente y a no divulgar ni a servirse personalmente de
+      secretos técnicos, comerciales, administrativos, documentación,
+      información, software, datos electrónicos, contraseñas informáticas, o
+      información de cualquier tipo o elementos del <strong>PATRON</strong>, que
+      fueren de su conocimiento con motivo de la relación de trabajo. Para el
+      caso contrario se dará por rescindido el presente contrato sin
+      responsabilidad para el <strong>TRABAJADOR,</strong> además de que el
+      <strong>TRABAJADOR</strong> quedará sujeto a la responsabilidad penal o
+      civil por daños y perjuicios que causare a el <strong>PATRON</strong>, así
+      como a las sanciones de carácter penal a que se hiciere acreedor.
+      <br />
+      <strong>DÉCIMA SEXTA.</strong>Para efectos del Seguridad Social el PATRON
+      dará de alta al TRABAJADOR, tanto en el Instituto Mexicano del Seguro
+      Social, como en el Instituto del Fondo para la Vivienda de los
+      Trabajadores, y en el Instituto del Fondo Nacional para el Consumo de los
+      Trabajadores, obligándose a cubrir en términos de Ley sus aportaciones
+      <br />
+      <strong>DÉCIMA SÉPTIMA.</strong>Ambas partes contratantes declaran que
+      respecto a las obligaciones y derechos que mutuamente les corresponde en
+      sus respectivas calidades de Patrón y de Trabajadora y que no hayan sido
+      motivo de cláusula expresa en el presente contrato, se sujetarán a las
+      disposiciones de la Ley Federal del Trabajo.
+      <br />
+      <strong>DÉCIMA OCTAVA.</strong>EL TRABAJADOR manifiesta en este momento,
+      que en caso de muerte, designa como sus
+      legales a <?= $beneficiario_genero ?> <?= $beneficiario ?>.
+      <br />
+      <strong>DÉCIMA NOVENA.</strong>.Para efectos de este contrato, EL
+      TRABAJADOR está consciente y acepta proporcionar y permitir a EL PATRON el
+      acceso y uso de diversos Datos Personales Sensibles, catalogados y
+      definidos así por la Ley General de Protección de Datos Personales en
+      Posesión de Particulares (LFPPPP), así como por su Reglamento. EL PATRON
+      manifiesta que los Datos Personales que llegue a poseer por virtud de este
+      contrato y de la relación laboral serán protegidos de la mejor manera,
+      solo podrán transferirlos a sus empresas relacionadas o clientes por
+      motivos laborales, y solo serán utilizados para los siguientes fines: Para
+      verificar la información proporcionada; confirmar su identidad y solicitar
+      referencias; formar su expediente; llevar a cabo la relación laboral e
+      identificarlo como trabajador y darle acceso a las instalaciones de la
+      fuente de trabajo; brindarle entrenamiento y/o capacitación; en auditorías
+      internas o externas; darlo de alta y baja de nómina, así como de las
+      instituciones de seguridad social descritas en la CLÁUSULA DÉCIMA SÉPTIMA
+      y similares; para el trámite de cuentas ante instituciones bancarias, de
+      seguros, o financiera para efectos de pago de salarios y otras
+      prestaciones laborales; arreglo de viajes de trabajo; otorgamiento de
+      prestaciones laborales; para la administración de personal; para
+      garantizar la seguridad de las instalaciones y proteger la propiedad,
+      derechos y personas relacionadas con EL PATRON, para la asignación de
+      herramientas y elementos de trabajo; para el trámite, registro,
+      cancelación y uso de licencias, patentes o autorizaciones que sean
+      necesarias para que EL TRABAJADOR desempeñe su trabajo; para llevar a cabo
+      estudios, análisis o revisiones, a fin de garantizar la seguridad dentro
+      del lugar de trabajo y la confidencialidad de la información propiedad de
+      EL PATRON, para estos efectos, podremos llevar a cabo la revisión
+      aleatoria de la información contenida en las computadoras y de otros
+      dispositivos y medios proporcionados como herramientas de trabajo y de
+      todos los elementos del lugar de trabajo, incluyendo del uso que se haga
+      de Internet; dar cumplimiento a obligaciones legales derivadas de la
+      relación laboral; otorgarle acceso a las instalaciones y a los sistemas
+      que le sean necesarios; para evaluaciones (incluyendo su desempeño), y
+      revisión de su estado y condiciones de salud general salud al momento de
+      estar prestando sus servicios para fines de seguridad e higiene en el
+      trabajo; para contactar a las personas designadas para ser contactadas en
+      casos de emergencia y como beneficiarios, para la elaboración de actas
+      administrativas, o reportes por faltas o incumplimiento en sus
+      obligaciones de trabajo, ya para cualquier otro que resulte derivado de
+      este contrato y de la relación de trabajo.
+      <br />
+      <strong>VIGÉSIMA.</strong>Para la interpretación y controversia del
+      presente contrato las partes se someten a la jurisdicción de los
+      tribunales laborales y civiles de la Ciudad de Santiago de Querétaro, Qro.
+      Leído que fue por ambas partes este documento, y enteradas de sus alcances
+      jurídicos, ante la presencia de los testigos que también firman e
+      impuestos de su contenido y sabedores de las obligaciones que contraen, lo
+      firman por duplicado en la Ciudad de Santiago de Querétaro, Qro.
+    </p>
+    <div style="page-break-before: always"></div>
+    <p class="center">
+      <strong
+        >El Marques, Querétaro, a
+        <?= $fecha_contrato ?>.</strong
+      >
+    </p>
+
+    <p class="center"><strong>PROTESTAMOS LO NECESARIO.</strong></p>
+
+    <table class="signature-table">
+      <tr>
+        <td class="signature-cell">
+          <div class="signature-line"></div>
+          <p><strong>PATRÓN</strong></p>
+          <p>C. JOSÉ ANDRÉS CASTILLO ALONZO</p>
+          <p>ADMINISTRADOR ÚNICO</p>
+          <p>RECAM LASER INTERNATIONAL S.A. DE C.V.</p>
+        </td>
+        <td class="signature-cell">
+          <div class="signature-line"></div>
+          <p><strong>TRABAJADOR</strong></p>
+          <p><?=$nombre_empleado?></p>
+        </td>
+      </tr>
+    </table>
+  </body>
+</html>

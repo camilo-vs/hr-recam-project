@@ -10,73 +10,78 @@ class vacaciones__model
         mysqli_set_charset($this->db, 'utf8');
     }
 
-
     public function consultarTotalDias($employee_number, $preev_year)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
-        // Obtener hire_date del empleado
-        $queryFecha = "SELECT hire_date FROM employees WHERE employee_number_id = " . intval($employee_number);
+        $queryFecha = "
+        SELECT hire_date
+          FROM employees
+         WHERE employee_number_id = " . intval($employee_number);
+
         $resFecha = mysqli_query($this->db, $queryFecha);
-
-        $anio = date('Y');
-        $anio_i = null;
-
-        if ($resFecha && $rowFecha = mysqli_fetch_assoc($resFecha)) {
-            $hireDate = $rowFecha['hire_date']; // formato YYYY-MM-DD
-            $hireMonthDay = date('m-d', strtotime($hireDate));
-            $currentMonthDay = date('m-d');
-            $anio_actual = date('Y');
-
-            if ($preev_year === true || $preev_year === "true" || $preev_year == 1) {
-                // Periodo adelantado basado en hire_date comparando dia y mes
-                if ($currentMonthDay < $hireMonthDay) {
-                    // No ha llegado el aniversario → periodo adelantado anterior
-                    $anio_i = $anio_actual;       // ej: 2025
-                    $anio = $anio_actual + 1;     // ej: 2026
-                } else {
-                    // Ya pasó aniversario → periodo adelantado siguiente
-                    $anio_i = $anio_actual + 1;   // ej: 2026
-                    $anio = $anio_actual + 2;     // ej: 2027
-                }
-            } else {
-                // lógica normal cuando no es preev_year
-                if ($currentMonthDay < $hireMonthDay) {
-                    $anio_i = $anio_actual - 1;   // ej: 2024
-                    $anio = $anio_actual;         // ej: 2025
-                } else {
-                    $anio_i = $anio_actual;       // ej: 2025
-                    $anio = $anio_actual + 1;     // ej: 2026
-                }
-            }
-        }
-
-        // Construcción de la consulta
-        $sql = "SELECT SUM(days) AS total_dias 
-            FROM vacation_requests 
-            WHERE state = 2 
-            AND employee_number = " . intval($employee_number) . " 
-            AND year = " . intval($anio);
-
-        // Agrega la condición para year_i si fue definida
-        if (!is_null($anio_i)) {
-            $sql .= " AND year_i = " . intval($anio_i);
-        }
-
-        $result = mysqli_query($this->db, $sql);
-
-        if ($result) {
-            $row = mysqli_fetch_assoc($result);
-            return $row['total_dias'] ?? 0;
-        } else {
+        if (!$resFecha || !$row = mysqli_fetch_assoc($resFecha)) {
             return 0;
         }
-    }
 
+        $hireDate = $row['hire_date'];
+        $hireTimestamp = strtotime($hireDate);
+        $now = time();
+
+        $currentYear = intval(date('Y'));
+        $hireMonthDay = date('m-d', $hireTimestamp);
+        $todayMonthDay = date('m-d', $now);
+
+        // Si aún no cumple un año → período adelantado
+        if ($now < strtotime('+1 year', $hireTimestamp)) {
+            // Aún no cumple un año → usar el año de su aniversario
+            $aniversario = strtotime('+1 year', $hireTimestamp);
+            $year_i = intval(date('Y', $aniversario));
+            $year = $year_i + 1;
+        } else {
+            // Ya cumplió al menos un año
+            if ($todayMonthDay >= $hireMonthDay) {
+                $year_i = $currentYear;
+            } else {
+                $year_i = $currentYear - 1;
+            }
+            $year = $year_i + 1;
+        }
+
+        // ¿Solicitan período anterior?
+        if ($preev_year === true || $preev_year === "true" || $preev_year == 1) {
+            if ($now < strtotime('+1 year', $hireTimestamp)) {
+                // Aún no cumple un año → usar el año de su aniversario
+                $aniversario = strtotime('+1 year', $hireTimestamp);
+                $year_i = intval(date('Y', $aniversario));
+                $year = $year_i + 1;
+            } else {
+                $year_i++;
+                $year++;
+            }
+        }
+    
+        $sql = "
+        SELECT SUM(days) AS total_dias
+          FROM vacation_requests
+         WHERE state = 2
+           AND employee_number = " . intval($employee_number) . "
+           AND year   = " . intval($year) . "
+           AND year_i = " . intval($year_i);
+
+        // echo $sql; exit; // Puedes usar esto para depurar
+        $result = mysqli_query($this->db, $sql);
+        if (!$result) {
+            return 0;
+        }
+
+        $row2 = mysqli_fetch_assoc($result);
+        return intval($row2['total_dias'] ?? 0);
+    }
 
     public function cambiarEstado($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
@@ -113,7 +118,7 @@ class vacaciones__model
 
     public function cambiarEstadoSI($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
@@ -150,7 +155,7 @@ class vacaciones__model
 
     public function consultarSolicitudes($employee_number, $preev_year)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
         $sql = "SELECT 
                 vr.request_vacation_id,
                 vr.employee_number,
@@ -197,8 +202,7 @@ class vacaciones__model
 
         $sql .= " WHERE vr.employee_number = " . intval($employee_number) . " ";
 
-
-        $sql .= " ORDER BY vr.state ASC, vr.request_date DESC ";
+        $sql .= " ORDER BY vr.state ,vr.request_date DESC,vr.start_date DESC  ";
 
 
         $result = mysqli_query($this->db, $sql);
@@ -229,12 +233,15 @@ class vacaciones__model
 
     public function consultarSolicitudesSI($employee_number, $type_request)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         $sql = "SELECT 
                     r.request_id,
                     r.employee_number,
                     r.type_request,
+                    r.reason,
+                    r.is_return,
+                    r.return_time,
                     e.name AS employee_name,
                     CASE
                         WHEN r.state = 0 THEN 'CREADA'
@@ -285,111 +292,106 @@ class vacaciones__model
         return json_encode($respuesta);
     }
 
+public function crearSolicitud($data)
+{
+    mysqli_select_db($this->db, "db1qjlourbzb98");
 
-    public function crearSolicitud($data)
-    {
-        mysqli_select_db($this->db, "hr_system");
+    if (!isset($_SESSION)) {
+        session_start();
+    }
 
-        if (!isset($_SESSION)) {
-            session_start();
-        }
+    $employee_number = mysqli_real_escape_string($this->db, $data['employee_number']);
+    $hire_date = isset($data['hire_date']) ? $data['hire_date'] : null;
 
-        $employee_number = mysqli_real_escape_string($this->db, $data['employee_number']);
-        $hire_date = isset($data['hire_date']) ? $data['hire_date'] : null;
+    $year   = (int) date('Y'); // año actual
+    $year_i = null;
 
-        $year = date('Y');
-        $year_i = "NULL"; // valor por defecto
+    $cumple_12_meses = false;
+    $hire_date_iso   = null;
 
-        // Verificar si ya cumplió un año desde hire_date
-        $cumple_un_anio = false;
-        $hire_date_iso = null;
+    // ---- Convertir fecha y validar antigüedad ----
+    if ($hire_date) {
+        $fecha_parts = explode('/', $hire_date); // dd/mm/yyyy
+        if (count($fecha_parts) === 3) {
+            $hire_date_iso  = $fecha_parts[2] . '-' . $fecha_parts[1] . '-' . $fecha_parts[0];
+            $hire_timestamp = strtotime($hire_date_iso);
+            $ahora          = time();
 
-        if ($hire_date) {
-            $fecha_parts = explode('/', $hire_date); // dd/mm/yyyy
-            if (count($fecha_parts) === 3) {
-                $hire_date_iso = $fecha_parts[2] . '-' . $fecha_parts[1] . '-' . $fecha_parts[0];
-                $hire_timestamp = strtotime($hire_date_iso);
-                $unAnioDespues = strtotime('+1 year', $hire_timestamp);
-                $ahora = time();
+            $mas12Meses = strtotime('+1 year', $hire_timestamp);
 
-                if ($ahora >= $unAnioDespues) {
-                    $cumple_un_anio = true;
-                }
+            if ($ahora >= $mas12Meses) {
+                $cumple_12_meses = true;
             }
         }
+    }
 
-        if ($data['preev_year'] == 'true') {
-            $hireMonthDay = date('m-d', strtotime($hire_date_iso));
+    // ---- 1) Calcular el periodo NATURAL (sin preev_year) ----
+    if (!$cumple_12_meses) {
+        // Aún no cumple 1 año → su primer periodo es el siguiente
+        $year_i = $year;
+        $year   = $year + 1;
+
+    } else {
+        if ($hire_date_iso) {
+            $hireMonthDay    = date('m-d', strtotime($hire_date_iso));
             $currentMonthDay = date('m-d');
 
             if ($currentMonthDay >= $hireMonthDay) {
-                $year_i = $year + 1;
-                $year = $year + 2;
-            } else {
+                // Ya pasó su aniversario este año → periodo actual
                 $year_i = $year;
-                $year = $year + 1;
-            }
-        } else {
-            // Si no es preev_year, pero aún no cumple un año, asignar periodo adelantado (ej. 2025-2026)
-            if (!$cumple_un_anio) {
-                $year_i = $year + 1;
-                $year = $year + 2;
+                $year   = $year + 1;
             } else {
-                // Cumplió un año → periodo normal basado en hire_date
-                if ($hire_date_iso) {
-                    $hireMonthDay = date('m-d', strtotime($hire_date_iso));
-                    $currentMonthDay = date('m-d');
-
-                    if ($currentMonthDay >= $hireMonthDay) {
-                        $year_i = $year;
-                        $year = $year + 1;
-                    } else {
-                        $year_i = $year - 1;
-                        $year = $year;
-                    }
-                } else {
-                    $year_i = $year;
-                    $year = $year + 1;
-                }
+                // Aún no llega su aniversario → periodo anterior
+                $year_i = $year - 1;
+                $year   = $year;
             }
-        }
-
-        // Consulta insert (NULL sin comillas)
-        $sql = "INSERT INTO vacation_requests (employee_number, year, year_i)
-                VALUES ('$employee_number', $year, " . ($year_i === "NULL" ? "NULL" : intval($year_i)) . ")";
-
-        $result = mysqli_query($this->db, $sql);
-
-        if (!$result) {
-            $respuesta = array(
-                'error' => true,
-                'msg' => 'Error al insertar: ' . mysqli_error($this->db),
-                'sql' => $sql,
-                'resultado' => ''
-            );
         } else {
-            $lastInsertId = mysqli_insert_id($this->db);
-            $respuesta = array(
-                'error' => false,
-                'msg' => 'Todo Bien',
-                'sql' => $sql,
-                'resultado' => $result,
-                'id' => $lastInsertId,
-                'datos' => $data,
-                'year' => $year,
-                'year_i' => $year_i,
-                'created_by' => $_SESSION['usuario'],
-                'creado' => true,
-            );
+            $year_i = $year;
+            $year   = $year + 1;
         }
-
-        return json_encode($respuesta);
     }
 
+    // ---- 2) Si es solicitud anticipada, correr UN año el periodo ----
+    if (isset($data['preev_year']) && $data['preev_year'] == 'true') {
+        $year_i = $year_i + 1;
+        $year   = $year   + 1;
+    }
+
+    // ---- INSERT ----
+    $sql = "INSERT INTO vacation_requests (employee_number, year, year_i)
+            VALUES ('$employee_number', $year, $year_i)";
+
+    $result = mysqli_query($this->db, $sql);
+
+    if (!$result) {
+        $respuesta = array(
+            'error'     => true,
+            'msg'       => 'Error al insertar: ' . mysqli_error($this->db),
+            'sql'       => $sql,
+            'resultado' => ''
+        );
+    } else {
+        $lastInsertId = mysqli_insert_id($this->db);
+        $respuesta = array(
+            'error'      => false,
+            'msg'        => 'Todo Bien',
+            'sql'        => $sql,
+            'resultado'  => $result,
+            'id'         => $lastInsertId,
+            'datos'      => $data,
+            'year'       => $year,
+            'year_i'     => $year_i,
+            'created_by' => $_SESSION['usuario'],
+            'creado'     => true,
+        );
+    }
+
+    return json_encode($respuesta);
+}
 
     public function crearSolicitudSI($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
@@ -429,7 +431,7 @@ class vacaciones__model
 
     public function editarSolicitud($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
@@ -475,38 +477,48 @@ class vacaciones__model
 
     public function editarSolicitudSI($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (!isset($_SESSION)) {
             session_start();
         }
 
-        // Se arma la cadena SET con todos los campos a actualizar
-        $set = "";
-        $set .= "required_date = '" . $data['labelDateRequired'] . "', ";
-        $set .= "state = '" . $data['state'] . "'";
+        // Escapar variables para evitar inyección SQL
+        $fechaSolicitud = mysqli_real_escape_string($this->db, $data['fecha_solicitud']);
+        $fechaHoraSolicitada = mysqli_real_escape_string($this->db, $data['fecha_hora_solicitada']);
+        $motivo = mysqli_real_escape_string($this->db, $data['motivo_salida']);
+        $checkRegreso = $data['checkRegreso_salida'];
+        $horaRegreso = mysqli_real_escape_string($this->db, $data['horaRegreso_salida']);
+        $estado = mysqli_real_escape_string($this->db, $data['state']);
+        $requestId = intval($data['request_id']);
 
-        // Se utiliza employee_number_id (el id único del empleado) para identificar el registro a actualizar
-        $condicion = "request_id = " . $data['request_id'];
+        // Cadena SET actualizada con nombres correctos
+        $set = "
+        request_date = '$fechaSolicitud',
+        required_date = '$fechaHoraSolicitada',
+        reason = '$motivo',
+        is_return = $checkRegreso,
+        return_time = '$horaRegreso',
+        state = '$estado'
+    ";
 
-        $sqlUpdate = "UPDATE requests SET " . $set . " WHERE " . $condicion;
+        $sqlUpdate = "UPDATE requests SET $set WHERE request_id = $requestId";
+
         $resultUpdate = mysqli_query($this->db, $sqlUpdate);
 
         if (!$resultUpdate) {
             $respuesta = array(
                 'error' => true,
+                'cambio' => false,
                 'msg' => 'Error al actualizar: ' . mysqli_error($this->db),
-                'sql' => $sqlUpdate,
-                'respuesta' => $resultUpdate
+                'sql' => $sqlUpdate
             );
         } else {
             $respuesta = array(
                 'error' => false,
-                'msg' => 'Todo Bien',
-                'sql' => $sqlUpdate,
-                'respuesta' => $resultUpdate,
                 'cambio' => true,
-                'datos' => $data,
+                'msg' => 'Actualización exitosa',
+                'sql' => $sqlUpdate,
                 'id_updated' => $_SESSION['usuario']
             );
         }
@@ -514,9 +526,10 @@ class vacaciones__model
         return json_encode($respuesta);
     }
 
+
     public function subirConstancia($data)
     {
-        mysqli_select_db($this->db, "hr_system");
+        mysqli_select_db($this->db, "db1qjlourbzb98");
 
         if (isset($data['archivo']) && isset($data['opcion'])) {
             $opcion = intval($_POST['opcion']);
@@ -619,6 +632,82 @@ class vacaciones__model
                 'resultado' => ''
             ]);
         }
+    }
+
+    public function consultarVacacionesSemanal($data)
+    {
+        mysqli_select_db($this->db, "db1qjlourbzb98");
+
+        // Obtener el rango de la semana actual (lunes a domingo)
+        $hoy = new DateTime();
+        $lunes = clone $hoy;
+        $lunes->modify('monday this week');
+        $domingo = clone $lunes;
+        $domingo->modify('sunday this week');
+
+        $sql = "SELECT 
+            e.name AS employee_name,
+            r.name AS role_name,
+            r.role_id,
+            DATE_FORMAT(vr.start_date, '%d') AS inicio,
+            DATE_FORMAT(vr.finish_date, '%d') AS fin,
+            vr.start_date,
+            vr.finish_date,
+            DAYNAME(vr.start_date) AS dia_semana
+        FROM vacation_requests vr
+        INNER JOIN employees e ON vr.employee_number = e.employee_number_id
+        INNER JOIN roles r ON e.role = r.role_id
+        WHERE vr.state = 2
+        AND r.name = '" . mysqli_real_escape_string($this->db, strtoupper($data['role_name'])) . "'
+        AND (
+            vr.start_date <= '" . $domingo->format('Y-m-d') . "' 
+            AND vr.finish_date >= '" . $lunes->format('Y-m-d') . "'
+        )";
+
+        $result = mysqli_query($this->db, $sql);
+
+        if (!$result) {
+            return json_encode([
+                'error' => true,
+                'msg' => 'Error en la consulta: ' . mysqli_error($this->db)
+            ]);
+        }
+
+        // Inicializar estructura para todos los días de la semana
+        $dias = [
+            'Monday' => ['nombre' => 'Lunes', 'empleados' => []],
+            'Tuesday' => ['nombre' => 'Martes', 'empleados' => []],
+            'Wednesday' => ['nombre' => 'Miércoles', 'empleados' => []],
+            'Thursday' => ['nombre' => 'Jueves', 'empleados' => []],
+            'Friday' => ['nombre' => 'Viernes', 'empleados' => []],
+            'Saturday' => ['nombre' => 'Sábado', 'empleados' => []]
+            //'Sunday' => ['nombre' => 'Domingo', 'empleados' => []]
+        ];
+
+        // Procesar cada registro de vacaciones
+        while ($row = mysqli_fetch_assoc($result)) {
+            $inicio = new DateTime($row['start_date']);
+            $fin = new DateTime($row['finish_date']);
+
+            // Iterar por cada día del período de vacaciones
+            for ($fecha = clone $inicio; $fecha <= $fin; $fecha->modify('+1 day')) {
+                // Verificar si la fecha está en la semana actual
+                if ($fecha >= $lunes && $fecha <= $domingo) {
+                    $nombreDia = $fecha->format('l');
+                    $dias[$nombreDia]['empleados'][] = [
+                        'nombre' => $row['employee_name'],
+                        'rol' => ' ( ' . $row['inicio'] . ' - ' . $row['fin']. ' )' 
+                    ];
+                }
+            }
+        }
+
+        return json_encode([
+            'error' => false,
+            'semana_inicio' => $lunes->format('d/m/Y'),
+            'semana_fin' => $domingo->format('d/m/Y'),
+            'dias' => array_values($dias)
+        ]);
     }
 
 }
