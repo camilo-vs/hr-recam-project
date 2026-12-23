@@ -236,37 +236,58 @@ class vacaciones__model
         mysqli_select_db($this->db, "db1qjlourbzb98");
 
         $sql = "SELECT 
-                    r.request_id,
-                    r.employee_number,
-                    r.type_request,
-                    r.reason,
-                    r.is_return,
-                    r.return_time,
-                    e.name AS employee_name,
-                    CASE
-                        WHEN r.state = 0 THEN 'CREADA'
-                        WHEN r.state = 1 THEN 'PROCESO'
-                        WHEN r.state = 2 THEN 'APROBADA'
-                        WHEN r.state = 3 THEN 'RECHAZADA'
-                        ELSE 'Desconocido'
-                    END AS estado,
-                    DATE_FORMAT(r.required_date, '%d/%m/%Y %H:%i:%s') AS required_date,
-                    DATE_FORMAT(r.request_date, '%d/%m/%Y %H:%i:%s') AS request_date,
-                    c.url as url_doc
-                FROM requests r
-                INNER JOIN employees e ON r.employee_number = e.employee_number_id 
-                LEFT JOIN archivo_contancia c ON c.request_id = r.request_id
-                ";
+            r.request_id,
+            r.employee_number,
+            r.type_request,
+            r.reason,
+            r.is_return,
+            r.return_time,
 
-        // Agregar condición si se recibe un employee id
+            e.name AS employee_name,
 
-        $sql .= " WHERE r.employee_number = " . intval($employee_number) . " ";
+            CASE
+                WHEN r.state = 0 THEN 'CREADA'
+                WHEN r.state = 1 THEN 'PROCESO'
+                WHEN r.state = 2 THEN 'APROBADA'
+                WHEN r.state = 3 THEN 'RECHAZADA'
+                ELSE 'Desconocido'
+            END AS estado,
 
-        $sql .= " AND r.type_request = " . intval($type_request) . " ";
+            DATE_FORMAT(r.required_date, '%d/%m/%Y %H:%i:%s') AS required_date,
 
-        $sql .= " GROUP BY r.request_id, r.employee_number, r.type_request, e.name, r.state, r.required_date, r.request_date ";
-        $sql .= " ORDER BY r.state ASC";
+            DATE_FORMAT(r.request_date, '%d/%m/%Y %H:%i:%s') AS request_date,
 
+            GROUP_CONCAT(
+                DISTINCT c.url
+                ORDER BY c.url ASC
+                SEPARATOR ','
+            ) AS url_doc
+
+        FROM requests r
+
+        INNER JOIN employees e 
+            ON r.employee_number = e.employee_number_id
+
+        LEFT JOIN archivo_contancia c 
+            ON c.request_id = r.request_id
+
+        WHERE r.employee_number = " . intval($employee_number) . "
+
+        AND r.type_request = " . intval($type_request) . "
+
+        GROUP BY
+            r.request_id,
+            r.employee_number,
+            r.type_request,
+            r.reason,
+            r.is_return,
+            r.return_time,
+            e.name,
+            r.state,
+            r.required_date,
+            r.request_date
+
+        ORDER BY r.state ASC";
 
         $result = mysqli_query($this->db, $sql);
 

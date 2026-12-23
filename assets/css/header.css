@@ -1,0 +1,352 @@
+/* RECAM RH · Header moderno 2026
+   Guardar como: assets/css/recam-header-modern.css
+   Compatible con las clases del PHP actual. */
+
+:root {
+  --rh-navy: #10243b;
+  --rh-navy-2: #183653;
+  --rh-gold: #d7a34d;
+  --rh-text: #26374b;
+  --rh-muted: #91a0b1;
+  --rh-line: #e7edf3;
+  --rh-bg: #f4f7fa;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  background: var(--rh-bg);
+  color: var(--rh-text);
+  font-family: "Segoe UI", Inter, Arial, sans-serif;
+}
+
+/* Barra superior */
+.recam-header {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  min-height: 80px;
+  background: linear-gradient(110deg, var(--rh-navy), var(--rh-navy-2));
+  border: 0;
+  box-shadow: 0 6px 24px rgba(16, 36, 59, .16);
+}
+
+.recam-header .container-fluid {
+  min-height: 80px;
+  padding-inline: clamp(16px, 3vw, 44px);
+}
+
+/* Logo */
+.recam-brand {
+  display: flex;
+  align-items: center;
+  min-height: 45px;
+  margin-right: 24px;
+  padding-right: 25px;
+  border-right: 1px solid rgba(255,255,255,.16);
+  text-decoration: none;
+}
+
+.recam-brand img {
+  width: auto;
+  max-width: 185px;
+  height: 43px;
+  object-fit: contain;
+}
+
+/* Navegación */
+.recam-nav {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.recam-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 14px !important;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #c5d0de !important;
+  font-size: 12.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: .2s ease;
+}
+
+.recam-nav .nav-link i {
+  color: #a9b9cb;
+  font-size: 16px;
+}
+
+.recam-nav .nav-link:hover {
+  background: rgba(255,255,255,.08);
+  color: #fff !important;
+}
+
+.recam-nav .nav-link:hover i { color: #f0c477; }
+
+.recam-nav .nav-link.active {
+  border-color: rgba(215,163,77,.24);
+  background: rgba(215,163,77,.14);
+  color: #fff !important;
+  box-shadow: inset 0 -2px 0 var(--rh-gold);
+}
+
+.recam-nav .nav-link.active i { color: #f0c477; }
+
+/* Dropdown */
+.recam-dropdown {
+  min-width: 238px;
+  margin-top: 15px !important;
+  padding: 9px;
+  border: 1px solid #e7edf3;
+  border-radius: 13px;
+  background: #fff;
+  box-shadow: 0 16px 40px rgba(16,36,59,.14);
+}
+
+.recam-dropdown .dropdown-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 11px 12px;
+  border-radius: 8px;
+  color: #536276;
+  font-size: 13px;
+  font-weight: 550;
+  transition: .18s ease;
+}
+
+.recam-dropdown .dropdown-item i {
+  width: 20px;
+  color: #91a0b1;
+  font-size: 16px;
+  text-align: center;
+}
+
+.recam-dropdown .dropdown-item:hover,
+.recam-dropdown .dropdown-item.active {
+  background: #eef3f8;
+  color: var(--rh-navy);
+}
+
+.recam-dropdown .dropdown-item:hover i,
+.recam-dropdown .dropdown-item.active i { color: #315779; }
+
+.recam-dropdown .dropdown-divider { border-color: var(--rh-line); }
+
+/* Versión */
+.recam-version {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+  margin-right: 18px;
+  line-height: 1;
+}
+
+.recam-version small {
+  color: #91a3b8;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.1px;
+}
+
+.recam-version span {
+  padding: 6px 10px;
+  border: 1px solid rgba(215,163,77,.25);
+  border-radius: 6px;
+  background: rgba(215,163,77,.12);
+  color: #f0c477;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+/* Salir */
+.recam-logout {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 14px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 8px;
+  background: rgba(255,255,255,.055);
+  color: #f1c4c6 !important;
+  font-size: 12px;
+  font-weight: 650;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: .2s ease;
+}
+
+.recam-logout:hover {
+  border-color: rgba(255,155,160,.35);
+  background: rgba(196,91,98,.18);
+  color: #fff !important;
+}
+
+/* Botón móvil */
+.recam-toggler {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 43px;
+  height: 43px;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 10px;
+  background: rgba(255,255,255,.08);
+  color: #fff;
+  font-size: 24px;
+}
+
+.recam-toggler:hover {
+  border-color: rgba(215,163,77,.5);
+  background: rgba(215,163,77,.13);
+}
+
+/* Menú lateral móvil */
+.recam-offcanvas {
+  width: min(340px, 88vw) !important;
+  border: 0;
+  background: var(--rh-navy);
+  color: #fff;
+}
+
+.recam-offcanvas .offcanvas-header {
+  min-height: 82px;
+  padding: 20px 22px;
+  border-bottom: 1px solid rgba(255,255,255,.10);
+  background: #183653;
+}
+
+.recam-offcanvas .offcanvas-title {
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.recam-mobile-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.recam-mobile-brand img {
+  width: auto;
+  max-width: 155px;
+  height: 39px;
+  object-fit: contain;
+}
+
+.recam-mobile-menu { padding: 16px 15px 22px; }
+
+.recam-mobile-section {
+  margin: 19px 0 9px;
+  padding: 0 12px;
+  color: #849ab3;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.25px;
+  text-transform: uppercase;
+}
+
+.recam-mobile-menu a {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin-bottom: 5px;
+  padding: 12px 13px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  color: #d0dbe8;
+  font-size: 13px;
+  font-weight: 550;
+  text-decoration: none;
+  transition: .18s ease;
+}
+
+.recam-mobile-menu a i {
+  display: inline-flex;
+  justify-content: center;
+  width: 20px;
+  color: #91a6bd;
+  font-size: 17px;
+}
+
+.recam-mobile-menu a:hover,
+.recam-mobile-menu a.active {
+  border-color: rgba(215,163,77,.17);
+  background: rgba(215,163,77,.12);
+  color: #fff;
+}
+
+.recam-mobile-menu a.active { box-shadow: inset 3px 0 0 var(--rh-gold); }
+
+.recam-mobile-menu a:hover i,
+.recam-mobile-menu a.active i { color: #f0c477; }
+
+.recam-mobile-menu .mobile-logout {
+  margin-top: 17px;
+  border-color: rgba(196,91,98,.20);
+  background: rgba(196,91,98,.12);
+  color: #ffc0c3;
+}
+
+.recam-mobile-menu .mobile-logout i { color: #ffc0c3; }
+
+.recam-mobile-version {
+  padding: 17px 22px;
+  border-top: 1px solid rgba(255,255,255,.10);
+  color: #91a3b8;
+  font-size: 11px;
+  line-height: 1.7;
+}
+
+.recam-mobile-version span {
+  color: #f0c477;
+  font-weight: 750;
+}
+
+/* Pantallas medianas */
+@media (max-width: 1350px) {
+  .recam-header .container-fluid { padding-inline: 15px; }
+  .recam-brand { margin-right: 12px; padding-right: 14px; }
+  .recam-brand img { max-width: 150px; }
+  .recam-nav { gap: 1px; }
+  .recam-nav .nav-link {
+    gap: 6px;
+    padding: 11px 8px !important;
+    font-size: 11.5px;
+  }
+  .recam-version { margin-right: 10px; }
+}
+
+/* Móvil */
+@media (max-width: 767.98px) {
+  .recam-header,
+  .recam-header .container-fluid { min-height: 68px; }
+
+  .recam-header .container-fluid { padding-inline: 16px; }
+
+  .recam-brand {
+    min-height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .recam-brand img {
+    max-width: 165px;
+    height: 39px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: .01ms !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

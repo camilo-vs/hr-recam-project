@@ -18,6 +18,7 @@ if (session_status() === PHP_SESSION_NONE) {
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@docsearch/css@3">
   <link href="assets/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/css/header.css" rel="stylesheet">
 
   <link rel="stylesheet" type="text/css" href="assets/easyui/themes/default/easyui.css">
   <link rel="stylesheet" type="text/css" href="assets/easyui/themes/icon.css">
@@ -145,6 +146,7 @@ if (session_status() === PHP_SESSION_NONE) {
         border-radius: 20px;
         font-weight: 600;
     }
+    
   </style>
 </head>
 
