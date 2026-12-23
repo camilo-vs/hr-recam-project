@@ -109,11 +109,6 @@
 
 
 <div class="container py-4">
-  <!-- Bienvenida -->
-  <div class="alert alert-primary mb-4" role="alert">
-    <h4 class="alert-heading">Bienvenido <?= $_SESSION['usuario'] ?>!</h4>
-  </div>
-
   <!-- Fila de 3 tarjetas -->
   <div class="row g-4">
     <!-- Constancias con pestañas -->
