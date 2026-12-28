@@ -68,7 +68,7 @@ if (!function_exists('menuActivo')) {
           rel="stylesheet">
 
     <!-- CSS HEADER -->
-    <link href="assets/css/header.css?v=5.1.4" rel="stylesheet">
+    <link href="assets/css/header.css?v=5.1.5" rel="stylesheet">
 
     <!-- JQUERY -->
     <script src="assets/easyui/js/jquery.min.js"></script>

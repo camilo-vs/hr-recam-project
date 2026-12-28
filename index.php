@@ -13,6 +13,7 @@ require_once('controlador/pdf_controller.php');
 require_once('controlador/gestionar_cambios_controller.php');
 require_once('controlador/encuestas_controller.php');
 require_once('controlador/norma_035_controller.php');
+require_once('controlador/dashboard_controller.php');
 
 if (!empty($_REQUEST['m']) && !empty($_REQUEST['c'])) {
     // Inicializa la variable del controlador
@@ -35,26 +36,29 @@ if (!empty($_REQUEST['m']) && !empty($_REQUEST['c'])) {
             break;
         case 'empleados':
             $controller = new empleados_controller();
-        break;
+            break;
         case 'vacaciones':
             $controller = new vacaciones_controller();
-        break;
+            break;
         case 'pdf':
             $controller = new pdf_controller();
-        break;
-         case 'cambios':
+            break;
+        case 'cambios':
             $controller = new gestionar_cambios_controller();
-        break;
+            break;
         case 'norma_035':
             $controller = new norma_035_controller();
-        break;
-           case 'encuestas':
+            break;
+        case 'encuestas':
             $controller = new encuestas_controller();
-        break;
+            break;
+        case 'dashboard':
+            $controller = new dashboard_controller();
+            break;
         default:
-        header("HTTP/1.0 404 Not Found");
-        echo "Error 404: Página no encontrada";
-        exit;
+            header("HTTP/1.0 404 Not Found");
+            echo "Error 404: Página no encontrada";
+            exit;
     }
 
     // Identificar el método solicitado

@@ -685,3 +685,66 @@
 .recam-navbar {
     border-bottom: 2px solid #FFD000 !important;
 }
+
+/* =========================================
+   FOOTER RECAM LASER
+========================================= */
+
+.recam-footer {
+    width: 100%;
+    background: #ffffff;
+    border-top: 1px solid #e9ecef;
+    padding: 18px 0;
+    margin-top: auto;
+}
+
+.recam-footer-line {
+    width: 4px;
+    height: 32px;
+    background: #FFD000;
+    border-radius: 5px;
+}
+
+.recam-footer-title {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    color: #252525;
+}
+
+.recam-footer-subtitle {
+    font-size: 11px;
+    color: #858585;
+}
+
+.recam-footer-copy {
+    font-size: 11px;
+    color: #858585;
+}
+
+.recam-footer-version {
+    font-size: 11px;
+    font-weight: 600;
+    color: #666666;
+}
+
+.recam-version-dot {
+    width: 7px;
+    height: 7px;
+    background: #FFD000;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+/* MÓVILES */
+@media (max-width: 767px) {
+
+    .recam-footer {
+        padding: 20px 10px;
+    }
+
+    .recam-footer .container-fluid {
+        text-align: center;
+    }
+
+}
