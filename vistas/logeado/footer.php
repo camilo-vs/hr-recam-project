@@ -1,25 +1,33 @@
 
-  <!-- Footer -->
-  <footer class="content-footer footer bg-footer-theme">
-    <div class="container-xxl d-flex flex-wrap justify-content-between py-2 flex-md-row flex-column">
-      
+<!-- ==========================================
+     FOOTER RECAM LASER
+=========================================== -->
+
+<footer class="content-footer footer bg-footer-theme">
+
+    <div class="container-fluid d-flex justify-content-between align-items-center py-3">
+
+        <small class="text-muted">
+            © <?= date('Y') ?> RECAM LASER
+        </small>
+
+        <small class="text-muted">
+            Sistema de Recursos Humanos · v5.1.0
+        </small>
+
     </div>
-  </footer>
-  <!-- / Footer -->
 
-  <div class="content-backdrop fade"></div>
-  </div>
-  </div>
-  </div>
+</footer>
 
-  <!-- Overlay -->
-  <div class="layout-overlay layout-menu-toggle"></div>
-  <script src="assets/dist/js/bootstrap.bundle.min.js"></script>
+<!-- ==========================================
+     JAVASCRIPT
+=========================================== -->
+
+<script src="assets/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- ==========================================
+     CIERRE DEL DOCUMENTO
+=========================================== -->
 
 </body>
-
-</html>
-</div>
-</body>
-
 </html>

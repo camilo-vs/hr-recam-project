@@ -1,352 +1,687 @@
-/* RECAM RH · Header moderno 2026
-   Guardar como: assets/css/recam-header-modern.css
-   Compatible con las clases del PHP actual. */
+
+/* =====================================================
+   RECAM LASER - HEADER CORPORATIVO
+   Recursos Humanos
+===================================================== */
 
 :root {
-  --rh-navy: #10243b;
-  --rh-navy-2: #183653;
-  --rh-gold: #d7a34d;
-  --rh-text: #26374b;
-  --rh-muted: #91a0b1;
-  --rh-line: #e7edf3;
-  --rh-bg: #f4f7fa;
+    --recam-primary: #FFD000;
+    --recam-primary-hover: #E6BC00;
+    --recam-dark: #171923;
+    --recam-dark-secondary: #202330;
+    --recam-text: #ffffff;
+    --recam-muted: #a7a9b7;
 }
 
-* { box-sizing: border-box; }
+/* =====================================================
+   NAVBAR
+===================================================== */
 
-body {
-  background: var(--rh-bg);
-  color: var(--rh-text);
-  font-family: "Segoe UI", Inter, Arial, sans-serif;
+.recam-navbar {
+    width: 100% !important;
+    min-height: 76px !important;
+    padding: 0 !important;
+
+    background: #171923 !important;
+    background-image: linear-gradient(110deg, #171923, #252837) !important;
+
+    border-bottom: 2px solid var(--recam-purple) !important;
+    box-shadow: 0 4px 18px rgba(0,0,0,.20) !important;
+
+    position: relative;
+    z-index: 1050;
 }
 
-/* Barra superior */
-.recam-header {
-  position: sticky;
-  top: 0;
-  z-index: 1030;
-  min-height: 80px;
-  background: linear-gradient(110deg, var(--rh-navy), var(--rh-navy-2));
-  border: 0;
-  box-shadow: 0 6px 24px rgba(16, 36, 59, .16);
+.recam-navbar > .container-fluid {
+    min-height: 76px;
+    display: flex;
+    align-items: center;
 }
 
-.recam-header .container-fluid {
-  min-height: 80px;
-  padding-inline: clamp(16px, 3vw, 44px);
-}
+/* =====================================================
+   LOGOTIPO
+===================================================== */
 
-/* Logo */
-.recam-brand {
-  display: flex;
-  align-items: center;
-  min-height: 45px;
-  margin-right: 24px;
-  padding-right: 25px;
-  border-right: 1px solid rgba(255,255,255,.16);
-  text-decoration: none;
+.recam-navbar .recam-brand {
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px;
+
+    flex-shrink: 0;
+
+    margin: 0 30px 0 0 !important;
+    padding: 0 !important;
+
+    text-decoration: none !important;
 }
 
 .recam-brand img {
-  width: auto;
-  max-width: 185px;
-  height: 43px;
-  object-fit: contain;
+    height: 43px !important;
+    width: auto !important;
+    max-width: 280px;
+
+    object-fit: contain;
 }
 
-/* Navegación */
-.recam-nav {
-  display: flex;
-  align-items: center;
-  gap: 5px;
+.brand-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.3;
 }
 
-.recam-nav .nav-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
-  padding: 13px 14px !important;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: #c5d0de !important;
-  font-size: 12.5px;
-  font-weight: 600;
-  white-space: nowrap;
-  transition: .2s ease;
+.brand-title {
+    color: #ffffff !important;
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 1px;
+    white-space: nowrap;
 }
 
-.recam-nav .nav-link i {
-  color: #a9b9cb;
-  font-size: 16px;
+.brand-info small {
+    color: #aeb1c0 !important;
+    font-size: 10px;
+    white-space: nowrap;
 }
 
-.recam-nav .nav-link:hover {
-  background: rgba(255,255,255,.08);
-  color: #fff !important;
+/* =====================================================
+   CONTENEDOR DEL MENÚ
+===================================================== */
+
+.recam-navbar .navbar-collapse {
+    align-items: center !important;
+    justify-content: space-between !important;
+    min-width: 0;
 }
 
-.recam-nav .nav-link:hover i { color: #f0c477; }
+.recam-navbar .recam-menu {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center;
 
-.recam-nav .nav-link.active {
-  border-color: rgba(215,163,77,.24);
-  background: rgba(215,163,77,.14);
-  color: #fff !important;
-  box-shadow: inset 0 -2px 0 var(--rh-gold);
+    gap: 5px;
+    margin: 0 auto !important;
+    padding: 0;
+
+    list-style: none;
 }
 
-.recam-nav .nav-link.active i { color: #f0c477; }
+.recam-menu .nav-item {
+    position: relative;
+}
 
-/* Dropdown */
-.recam-dropdown {
-  min-width: 238px;
-  margin-top: 15px !important;
-  padding: 9px;
-  border: 1px solid #e7edf3;
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 16px 40px rgba(16,36,59,.14);
+.recam-navbar .recam-menu .nav-link {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center;
+    gap: 8px;
+
+    padding: 13px 12px !important;
+
+    color: #d0d1db !important;
+
+    font-size: 12px;
+    font-weight: 500;
+
+    text-decoration: none !important;
+    white-space: nowrap;
+
+    border-radius: 8px;
+
+    transition: all .2s ease;
+}
+
+.recam-menu .nav-link i {
+    font-size: 16px;
+    color: var(--recam-purple);
+}
+
+.recam-menu .nav-link:hover,
+.recam-menu .nav-link.active,
+.recam-menu .show > .nav-link {
+    color: #ffffff !important;
+    background: rgba(170,104,171,.18) !important;
+}
+
+.recam-menu .nav-link.active {
+    box-shadow: inset 0 -2px var(--recam-purple);
+}
+
+/* Quitar flecha de dropdown con estilos extraños */
+
+.recam-menu .dropdown-toggle::after {
+    margin-left: 3px;
+}
+
+/* =====================================================
+   MENÚ DESPLEGABLE
+===================================================== */
+
+.recam-navbar .recam-dropdown {
+    min-width: 225px;
+
+    padding: 10px !important;
+    margin-top: 12px !important;
+
+    background: #252837 !important;
+
+    border: 1px solid rgba(255,255,255,.09) !important;
+    border-radius: 10px !important;
+
+    box-shadow: 0 12px 35px rgba(0,0,0,.30);
+}
+
+.recam-dropdown .dropdown-header {
+    color: #999cad !important;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1px;
 }
 
 .recam-dropdown .dropdown-item {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 11px 12px;
-  border-radius: 8px;
-  color: #536276;
-  font-size: 13px;
-  font-weight: 550;
-  transition: .18s ease;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 11px !important;
+
+    color: #e0e1e8 !important;
+
+    font-size: 13px;
+    text-decoration: none !important;
+
+    border-radius: 7px;
 }
 
 .recam-dropdown .dropdown-item i {
-  width: 20px;
-  color: #91a0b1;
-  font-size: 16px;
-  text-align: center;
+    color: var(--recam-purple);
+    font-size: 16px;
 }
 
 .recam-dropdown .dropdown-item:hover,
 .recam-dropdown .dropdown-item.active {
-  background: #eef3f8;
-  color: var(--rh-navy);
+    color: white !important;
+    background: rgba(170,104,171,.20) !important;
 }
 
-.recam-dropdown .dropdown-item:hover i,
-.recam-dropdown .dropdown-item.active i { color: #315779; }
+.recam-dropdown .dropdown-divider {
+    border-color: rgba(255,255,255,.12);
+}
 
-.recam-dropdown .dropdown-divider { border-color: var(--rh-line); }
+/* =====================================================
+   PANEL DERECHO
+===================================================== */
+
+.navbar-right {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: flex-end;
+
+    gap: 18px;
+    flex-shrink: 0;
+}
 
 /* Versión */
-.recam-version {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 5px;
-  margin-right: 18px;
-  line-height: 1;
+
+.system-version {
+    display: flex;
+    align-items: center;
+    gap: 9px;
 }
 
-.recam-version small {
-  color: #91a3b8;
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 1.1px;
+.version-indicator {
+    display: inline-block;
+
+    width: 8px;
+    height: 8px;
+
+    flex-shrink: 0;
+
+    background: #42c98a;
+    border-radius: 50%;
+
+    box-shadow: 0 0 8px rgba(66,201,138,.6);
 }
 
-.recam-version span {
-  padding: 6px 10px;
-  border: 1px solid rgba(215,163,77,.25);
-  border-radius: 6px;
-  background: rgba(215,163,77,.12);
-  color: #f0c477;
-  font-size: 10px;
-  font-weight: 750;
+.system-version div {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
 }
 
-/* Salir */
-.recam-logout {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 10px 14px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 8px;
-  background: rgba(255,255,255,.055);
-  color: #f1c4c6 !important;
-  font-size: 12px;
-  font-weight: 650;
-  text-decoration: none;
-  white-space: nowrap;
-  transition: .2s ease;
+.system-version small {
+    color: #9296a8 !important;
+    font-size: 9px;
+    letter-spacing: .7px;
+    white-space: nowrap;
 }
 
-.recam-logout:hover {
-  border-color: rgba(255,155,160,.35);
-  background: rgba(196,91,98,.18);
-  color: #fff !important;
+.system-version strong {
+    color: #ffffff !important;
+    font-size: 12px;
 }
 
-/* Botón móvil */
+/* Botón salir */
+
+.recam-navbar .btn-logout {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+
+    padding: 10px 14px !important;
+
+    color: #ffffff !important;
+
+    background: rgba(255,255,255,.07) !important;
+
+    border: 1px solid rgba(255,255,255,.12) !important;
+    border-radius: 8px;
+
+    font-size: 12px;
+    font-weight: 600;
+
+    text-decoration: none !important;
+    white-space: nowrap;
+
+    transition: .2s;
+}
+
+.btn-logout i {
+    font-size: 16px;
+}
+
+.btn-logout:hover {
+    color: white !important;
+    background: rgba(220,53,69,.20) !important;
+    border-color: rgba(220,53,69,.4) !important;
+}
+
+/* =====================================================
+   BOTÓN MÓVIL
+===================================================== */
+
 .recam-toggler {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 43px;
-  height: 43px;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 10px;
-  background: rgba(255,255,255,.08);
-  color: #fff;
-  font-size: 24px;
+    padding: 7px 12px !important;
+
+    border: 1px solid rgba(255,255,255,.20) !important;
+    border-radius: 8px !important;
+
+    box-shadow: none !important;
 }
 
-.recam-toggler:hover {
-  border-color: rgba(215,163,77,.5);
-  background: rgba(215,163,77,.13);
+.recam-toggler i {
+    color: white !important;
+    font-size: 25px;
 }
 
-/* Menú lateral móvil */
+/* =====================================================
+   MENÚ MÓVIL
+===================================================== */
+
 .recam-offcanvas {
-  width: min(340px, 88vw) !important;
-  border: 0;
-  background: var(--rh-navy);
-  color: #fff;
+    width: 310px !important;
+    max-width: 88vw;
+
+    background: var(--recam-dark) !important;
+    color: white !important;
 }
 
 .recam-offcanvas .offcanvas-header {
-  min-height: 82px;
-  padding: 20px 22px;
-  border-bottom: 1px solid rgba(255,255,255,.10);
-  background: #183653;
-}
+    min-height: 85px;
 
-.recam-offcanvas .offcanvas-title {
-  color: #fff;
-  font-size: 14px;
-  font-weight: 700;
+    padding: 18px;
+
+    background: var(--recam-dark-2);
+
+    border-bottom: 1px solid rgba(255,255,255,.08);
 }
 
 .recam-mobile-brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
 }
 
 .recam-mobile-brand img {
-  width: auto;
-  max-width: 155px;
-  height: 39px;
-  object-fit: contain;
+    max-width: 105px;
+    max-height: 40px;
+    object-fit: contain;
 }
 
-.recam-mobile-menu { padding: 16px 15px 22px; }
-
-.recam-mobile-section {
-  margin: 19px 0 9px;
-  padding: 0 12px;
-  color: #849ab3;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: 1.25px;
-  text-transform: uppercase;
+.recam-mobile-brand div {
+    display: flex;
+    flex-direction: column;
 }
 
-.recam-mobile-menu a {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  margin-bottom: 5px;
-  padding: 12px 13px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  color: #d0dbe8;
-  font-size: 13px;
-  font-weight: 550;
-  text-decoration: none;
-  transition: .18s ease;
+.recam-mobile-brand strong {
+    color: white;
+    font-size: 12px;
+    letter-spacing: .8px;
 }
 
-.recam-mobile-menu a i {
-  display: inline-flex;
-  justify-content: center;
-  width: 20px;
-  color: #91a6bd;
-  font-size: 17px;
+.recam-mobile-brand small {
+    color: #a9adbd;
+    font-size: 10px;
 }
 
-.recam-mobile-menu a:hover,
-.recam-mobile-menu a.active {
-  border-color: rgba(215,163,77,.17);
-  background: rgba(215,163,77,.12);
-  color: #fff;
+.recam-offcanvas .offcanvas-body {
+    display: flex;
+    flex-direction: column;
+
+    padding: 18px 15px;
 }
 
-.recam-mobile-menu a.active { box-shadow: inset 3px 0 0 var(--rh-gold); }
+.mobile-menu-label {
+    margin: 22px 10px 9px;
 
-.recam-mobile-menu a:hover i,
-.recam-mobile-menu a.active i { color: #f0c477; }
+    color: #85899c;
 
-.recam-mobile-menu .mobile-logout {
-  margin-top: 17px;
-  border-color: rgba(196,91,98,.20);
-  background: rgba(196,91,98,.12);
-  color: #ffc0c3;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
 }
 
-.recam-mobile-menu .mobile-logout i { color: #ffc0c3; }
+.mobile-link {
+    display: flex;
+    align-items: center;
+    gap: 13px;
 
-.recam-mobile-version {
-  padding: 17px 22px;
-  border-top: 1px solid rgba(255,255,255,.10);
-  color: #91a3b8;
-  font-size: 11px;
-  line-height: 1.7;
+    padding: 13px 12px;
+    margin-bottom: 3px;
+
+    color: #c7c9d3 !important;
+
+    font-size: 13px;
+    font-weight: 500;
+
+    text-decoration: none !important;
+
+    border-radius: 8px;
+    transition: .2s;
 }
 
-.recam-mobile-version span {
-  color: #f0c477;
-  font-weight: 750;
+.mobile-link i {
+    width: 22px;
+
+    color: var(--recam-purple);
+    font-size: 18px;
+
+    text-align: center;
 }
 
-/* Pantallas medianas */
-@media (max-width: 1350px) {
-  .recam-header .container-fluid { padding-inline: 15px; }
-  .recam-brand { margin-right: 12px; padding-right: 14px; }
-  .recam-brand img { max-width: 150px; }
-  .recam-nav { gap: 1px; }
-  .recam-nav .nav-link {
-    gap: 6px;
-    padding: 11px 8px !important;
-    font-size: 11.5px;
-  }
-  .recam-version { margin-right: 10px; }
+.mobile-link:hover,
+.mobile-link.active {
+    color: white !important;
+    background: rgba(170,104,171,.18);
+}
+
+.mobile-link.active {
+    border-left: 3px solid var(--recam-purple);
+}
+
+.mobile-footer {
+    margin-top: auto;
+    padding-top: 25px;
+}
+
+.mobile-version {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+
+    padding: 13px;
+    margin-bottom: 12px;
+
+    color: #a9adbd;
+
+    font-size: 11px;
+
+    background: rgba(255,255,255,.05);
+    border-radius: 8px;
+}
+
+.mobile-version strong {
+    margin-left: auto;
+    color: white;
+}
+
+.mobile-logout {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+
+    padding: 13px;
+
+    color: #ff929b !important;
+
+    font-size: 13px;
+    text-decoration: none !important;
+
+    border: 1px solid rgba(220,53,69,.2);
+    border-radius: 8px;
+}
+
+.mobile-logout:hover {
+    color: white !important;
+    background: rgba(220,53,69,.15);
+}
+
+.mobile-footer > small {
+    display: block;
+    margin-top: 20px;
+
+    color: #777b8e;
+    font-size: 10px;
+    text-align: center;
+}
+
+/* =====================================================
+   RESPONSIVE
+===================================================== */
+
+@media (max-width: 1199px) and (min-width: 992px) {
+
+    .recam-brand {
+        margin-right: 12px !important;
+    }
+
+    .recam-brand img {
+        height: 36px !important;
+        max-width: 110px;
+    }
+
+    .brand-info {
+        display: none;
+    }
+
+    .recam-navbar .recam-menu .nav-link {
+        padding: 11px 8px !important;
+        font-size: 11px;
+    }
+
+    .navbar-right {
+        gap: 10px;
+    }
+
+}
+
+@media (max-width: 991.98px) {
+
+    .recam-navbar,
+    .recam-navbar > .container-fluid {
+        min-height: 68px !important;
+    }
+
+    .recam-brand img {
+        height: 38px !important;
+    }
+
+    .recam-navbar .navbar-collapse {
+        display: none !important;
+    }
+
+}
+
+@media (max-width: 575px) {
+
+    .recam-brand img {
+        height: 34px !important;
+        max-width: 110px;
+    }
+
+    .brand-title {
+        font-size: 12px;
+    }
+
+    .brand-info small {
+        font-size: 9px;
+    }
+
+}
+
+/* =====================================================
+   CORRECCIÓN DEFINITIVA DEL HEADER
+===================================================== */
+
+/* Navbar siempre debe medir 76px */
+
+.recam-navbar {
+    display: flex !important;
+    width: 100% !important;
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    overflow: visible !important;
+}
+
+.recam-navbar > .container-fluid {
+    height: 76px !important;
+    min-height: 76px !important;
+    max-height: 76px !important;
+    display: flex !important;
+    align-items: center !important;
+}
+
+/* Menú de escritorio */
+
+.recam-navbar .navbar-collapse {
+    height: 76px !important;
+    flex: 1 1 auto !important;
+    align-items: center !important;
+}
+
+/* Evitar que el menú móvil afecte el tamaño del navbar */
+
+.recam-navbar > .container-fluid > .recam-offcanvas {
+    position: fixed !important;
+    top: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+
+    width: 310px !important;
+    max-width: 88vw !important;
+    height: 100vh !important;
+
+    z-index: 1100 !important;
+
+    display: flex !important;
+    flex-direction: column !important;
+
+    background: #171923 !important;
+
+    transform: translateX(100%);
+    visibility: hidden;
+
+    transition: transform .3s ease-in-out,
+                visibility .3s ease-in-out;
+}
+
+/* Mostrar únicamente cuando Bootstrap lo activa */
+
+.recam-navbar .recam-offcanvas.show {
+    transform: translateX(0) !important;
+    visibility: visible !important;
+}
+
+/* Escritorio: ocultar completamente el menú móvil */
+
+@media (min-width: 992px) {
+
+    .recam-navbar .recam-offcanvas {
+        display: none !important;
+    }
+
 }
 
 /* Móvil */
-@media (max-width: 767.98px) {
-  .recam-header,
-  .recam-header .container-fluid { min-height: 68px; }
 
-  .recam-header .container-fluid { padding-inline: 16px; }
+@media (max-width: 991.98px) {
 
-  .recam-brand {
-    min-height: auto;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
+    .recam-navbar {
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+    }
 
-  .recam-brand img {
-    max-width: 165px;
-    height: 39px;
-  }
+    .recam-navbar > .container-fluid {
+        height: 68px !important;
+        min-height: 68px !important;
+        max-height: 68px !important;
+    }
+
+    .recam-navbar .navbar-collapse {
+        display: none !important;
+    }
+
 }
 
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
-    transition-duration: .01ms !important;
-    animation-duration: .01ms !important;
-    animation-iteration-count: 1 !important;
-  }
+/* ==========================================
+   IDENTIDAD CORPORATIVA AMARILLA RECAM
+=========================================== */
+
+/* Iconos */
+
+.recam-menu .nav-link i,
+.recam-dropdown .dropdown-item i,
+.mobile-link i {
+    color: #FFD000 !important;
+}
+
+/* Elemento activo */
+
+.recam-menu .nav-link.active {
+    box-shadow: inset 0 -2px #FFD000 !important;
+}
+
+.recam-menu .nav-link:hover,
+.recam-menu .nav-link.active,
+.recam-menu .show > .nav-link {
+    background: rgba(255,208,0,.12) !important;
+    color: #ffffff !important;
+}
+
+/* Dropdown */
+
+.recam-dropdown .dropdown-item:hover,
+.recam-dropdown .dropdown-item.active {
+    background: rgba(255,208,0,.13) !important;
+    color: #ffffff !important;
+}
+
+/* Menú móvil */
+
+.mobile-link:hover,
+.mobile-link.active {
+    background: rgba(255,208,0,.13) !important;
+    color: #ffffff !important;
+}
+
+.mobile-link.active {
+    border-left-color: #FFD000 !important;
+}
+
+/* Borde superior */
+
+.recam-navbar {
+    border-bottom: 2px solid #FFD000 !important;
 }
