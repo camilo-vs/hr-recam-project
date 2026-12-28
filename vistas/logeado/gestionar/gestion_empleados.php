@@ -1,13 +1,44 @@
-<link src="assets/css/empleados.css" rel="stylesheet" />
+<link href="assets/css/empleados.css?v=11.1" rel="stylesheet">
 <script>
+    // Etiquetas visuales discretas para los datos clave de la tabla.
+    function estadoBadge(value) {
+        if (!value) return '';
+        var clase = String(value).toUpperCase() === 'ACTIVO' ? 'status-active' : 'status-inactive';
+        return '<span class="table-badge ' + clase + '">' + value + '</span>';
+    }
+
+    function empresaBadge(value) {
+        if (!value) return '';
+        var v = String(value).toUpperCase();
+        var clase = v.indexOf('RECAM - GPI') !== -1 ? 'company-both' : (v.indexOf('RECAM') !== -1 ? 'company-recam' : 'company-gpi');
+        return '<span class="table-badge ' + clase + '">' + value + '</span>';
+    }
+
+    function realizadoBadge(value) {
+        if (!value) return '';
+        var v = String(value).toUpperCase();
+        var clase = v === 'BAJA' ? 'event-down' : (v === 'REINGRESO' ? 'event-return' : 'event-up');
+        return '<span class="table-badge ' + clase + '">' + value + '</span>';
+    }
+
     //Funcionalidad al cargar la pagina
-    $(document).ready(function () {
+    $(document).ready(function() {
         $('#cont_estado').hide();
         $('#cont_f_estado').hide();
         $('#cont_f_razon').hide();
         $('#btn_edit_img').hide();
+        $('#btn_generar_doc').menubutton('disable');
+        $('#editButton').linkbutton('disable');
+        $('#bajaButton').linkbutton('disable');
         $('#userTable').datagrid({
-            onSelect: function (index, row) {
+            fitColumns: false,
+            nowrap: true,
+            autoRowHeight: false,
+            striped: true,
+            rownumbers: false,
+            singleSelect: true,
+            scrollbarSize: 14,
+            onSelect: function(index, row) {
                 console.log(row);
                 // Deshabilitar y habilitar botón según el estado
                 if (row.estado !== 'BAJA') {
@@ -24,7 +55,7 @@
                     $('#cont_f_estado').show();
                     $('#cont_f_razon').show();
                     $('#editButton').linkbutton('disable');
-                    $('#btn_generar_doc').menubutton('disable');
+                    $('#btn_generar_doc').menubutton('enable');
                     $('#contratoButton').linkbutton('disable');
                     $('#bajaButton').linkbutton('enable');
                     $('#chan_f_b').val(row.change_date);
@@ -56,18 +87,18 @@
                     document.getElementById('preview-imagen').src = row.url_img;
                 }
             },
-            onUnselect: function (index, row) {
-                // Deshabilitar botones cuando se deselecciona la fila
-                if (row.estado != 'BAJA') {
-                    $('#editButton').linkbutton('enable');
-                    $('#contratoButton').linkbutton('enable');
-                    $('#bajaButton').linkbutton('enable');
-                } else {
-                    $('#editButton').linkbutton('disable');
-                    $('#contratoButton').linkbutton('disable');
-                    $('#bajaButton').linkbutton('enable');
-                }
-
+            onUnselect: function(index, row) {
+                // Sin empleado seleccionado, las acciones del perfil quedan bloqueadas.
+                $('#btn_generar_doc').menubutton('disable');
+                $('#editButton').linkbutton('disable');
+                $('#bajaButton').linkbutton('disable');
+                $('#contratoButton').linkbutton('disable');
+                $('#cont_estado, #cont_f_estado, #cont_f_razon').hide();
+                $('#btn_edit_img').hide();
+                $('#preview-imagen').attr('src', 'assets/img/empleados/sin_imagen.png');
+                $('#editForm').find('input, select, textarea').not('#chan_f_b,#chan_f_rz').val('').prop('disabled', true);
+                $('#editarUsuario').attr('hidden', true);
+                /* legacy state handling retained below */
                 $('input[name="labelName"]').prop("disabled", true);
                 $('select[name="labelGenre"]').prop("disabled", true);
                 $('select[name="labelRole"]').prop("disabled", true);
@@ -94,13 +125,24 @@
             type: 'POST',
             dataType: 'json',
             cache: false,
-            success: function (respuesta) {
+            success: function(respuesta) {
                 if (respuesta.error === true) {
                     $.messager.alert('Error', respuesta.msg, 'error');
                 } else {
                     $('#userTable').datagrid('loadData', respuesta.registros);
                     $('#userTable').datagrid('enableFilter');
+
+                    // Recalcular dimensiones después de crear la fila de filtros.
+                    // Los anchos se toman de los width definidos en los <th>.
+                    requestAnimationFrame(function() {
+                        $('#userTable').datagrid('resize');
+                        $('#userTable').datagrid('fixRowHeight');
+                    });
                 }
+            },
+            error: function(xhr, status, error) {
+                console.error('Error consultando empleados:', xhr.responseText || error);
+                $.messager.alert('Error', 'No fue posible cargar los empleados. Intenta nuevamente.', 'error');
             }
         });
 
@@ -109,7 +151,7 @@
             type: 'POST',
             dataType: 'json',
             cache: false,
-            success: function (respuesta) {
+            success: function(respuesta) {
                 if (respuesta.error) {
                     $.messager.alert('Error', respuesta.msg, 'error');
                 } else {
@@ -123,7 +165,7 @@
                     var select = $('#editRole');
                     select.empty();
                     // Iterar el arreglo y agregar cada opción
-                    $.each(respuesta.departamentos, function (index, departamento) {
+                    $.each(respuesta.departamentos, function(index, departamento) {
                         select.append('<option value="' + departamento.role_id + '">' + departamento.name + '</option>');
                     });
 
@@ -131,18 +173,18 @@
                     var select = $('#puesto');
                     select.empty();
                     // Iterar el arreglo y agregar cada opción
-                    $.each(respuesta.departamentos, function (index, departamento) {
+                    $.each(respuesta.departamentos, function(index, departamento) {
                         select.append('<option value="' + departamento.role_id + '">' + departamento.name + '</option>');
                     });
                 }
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 console.error("AJAX Error:", error);
             }
         });
         //FUNCIONALIDADES FECHAS REPORTES
         $('#r_fecha_inicio').datebox({
-            onChange: function (newValue, oldValue) {
+            onChange: function(newValue, oldValue) {
                 const fechaFin = $('#r_fecha_fin').datebox('getValue');
 
                 if (newValue && fechaFin) {
@@ -158,7 +200,7 @@
         });
 
         $('#r_fecha_fin').datebox({
-            onChange: function (newValue, oldValue) {
+            onChange: function(newValue, oldValue) {
                 const fechaInicio = $('#r_fecha_inicio').datebox('getValue');
                 if (newValue && fechaInicio) {
                     const fin = new Date(newValue);
@@ -172,15 +214,25 @@
             }
         });
 
-        document.getElementById('input-imagen').addEventListener('change', function (e) {
+        document.getElementById('input-imagen').addEventListener('change', function(e) {
             const archivo = e.target.files[0];
-            if (archivo) {
-                const lector = new FileReader();
-                lector.onload = function (event) {
-                    document.getElementById('preview-imagen').src = event.target.result;
-                }
-                lector.readAsDataURL(archivo);
+            if (!archivo) return;
+            const formatosPermitidos = ['image/jpeg', 'image/png', 'image/webp'];
+            if (!formatosPermitidos.includes(archivo.type)) {
+                $.messager.alert('Formato incorrecto', 'Selecciona una imagen JPG, PNG o WEBP.', 'warning');
+                this.value = '';
+                return;
             }
+            if (archivo.size > 5 * 1024 * 1024) {
+                $.messager.alert('Imagen demasiado grande', 'La fotografía no debe superar los 5 MB.', 'warning');
+                this.value = '';
+                return;
+            }
+            const lector = new FileReader();
+            lector.onload = function(event) {
+                document.getElementById('preview-imagen').src = event.target.result;
+            };
+            lector.readAsDataURL(archivo);
         });
 
     });
@@ -230,14 +282,14 @@
                 dataType: 'json',
                 data: userData,
                 cache: false,
-                success: function (respuesta) {
+                success: function(respuesta) {
                     $.messager.progress('close');
                     if (respuesta.error == true) {
                         $.messager.alert('Error', respuesta.msg, 'error');
                     } else {
                         if (respuesta.creado != false) {
                             // Encadena la llamada a consultarDatosExtraTABLA
-                            consultarDatosExtraTABLA().done(function (respExtra) {
+                            consultarDatosExtraTABLA().done(function(respExtra) {
                                 if (respExtra.error === true) {
                                     $.messager.alert('Error', respExtra.msg, 'error');
                                     return;
@@ -276,7 +328,7 @@
                                 });
                                 $('#userDialog').dialog('close');
                                 $.messager.alert('Se realizo la petición', 'Se creo el nuevo usuario!', 'info');
-                            }).fail(function (jqXHR, textStatus, errorThrown) {
+                            }).fail(function(jqXHR, textStatus, errorThrown) {
                                 console.error("Error en consultarDatosExtraTABLA:", errorThrown);
                                 $.messager.alert('Error', 'No se pudieron obtener los datos extra.', 'error');
                             });
@@ -291,21 +343,21 @@
 
             // Validación personalizada de campos clave
             const campos = [{
-                id: 'new_nss',
-                errorId: 'nssError'
-            },
-            {
-                id: 'new_curp',
-                errorId: 'curpError'
-            },
-            {
-                id: 'new_rfc',
-                errorId: 'rfcError'
-            },
-            {
-                id: 'new_phone',
-                errorId: 'phoneError'
-            }
+                    id: 'new_nss',
+                    errorId: 'nssError'
+                },
+                {
+                    id: 'new_curp',
+                    errorId: 'curpError'
+                },
+                {
+                    id: 'new_rfc',
+                    errorId: 'rfcError'
+                },
+                {
+                    id: 'new_phone',
+                    errorId: 'phoneError'
+                }
             ];
 
             campos.forEach(campo => {
@@ -395,7 +447,7 @@
             processData: false, // Importante para FormData
             contentType: false,
             dataType: 'json',
-            success: function (respuesta) {
+            success: function(respuesta) {
                 $.messager.progress('close');
                 if (respuesta.error === true) {
                     $.messager.alert('Error', respuesta.msg, 'error');
@@ -453,7 +505,7 @@
                     }
                 }
             },
-            error: function () {
+            error: function() {
                 $.messager.alert('Error', 'Hubo un problema al procesar la solicitud. Intenta nuevamente.', 'error');
             }
         });
@@ -465,7 +517,7 @@
         return va === vb;
     }
 
-function cambiarEstado() {
+    function cambiarEstado() {
         var row = $('#userTable').datagrid('getSelected');
         if (!row) {
             $.messager.alert('Error', 'Selecciona un usuario.', 'error');
@@ -653,7 +705,7 @@ function cambiarEstado() {
                     name: $('#username').val()
                 },
                 cache: false,
-                success: function (respuesta) {
+                success: function(respuesta) {
 
                     if (respuesta.error === true) {
                         $.messager.alert('Error', respuesta.msg, 'error');
@@ -670,59 +722,8 @@ function cambiarEstado() {
         }
     }
 
-    //COLORES DE CELDAS
-    $(function () {
-        var dg = $('#userTable');
-
-        // Obtener opciones de columna y aplicar styler a 'estado'
-        var estadoCol = dg.datagrid('getColumnOption', 'estado');
-        estadoCol.styler = function (value, row, index) {
-            if (value === 'ACTIVO') {
-                return 'background-color: green; color: white; font-weight: bold;';
-            } else if (value === 'BAJA') {
-                return 'background-color: red; color: white; font-weight: bold;';
-            }
-            return '';
-        };
-
-        // Obtener opciones de columna y aplicar styler a 'type'
-        var tipoCol = dg.datagrid('getColumnOption', 'type');
-        tipoCol.styler = function (value, row, index) {
-            if (value === 'GPI') {
-                return 'background-color: #577bea; color: white; font-weight: bold;';
-            } else if (value === 'RECAM') {
-                return 'background-color: #f5b041; color: white; font-weight: bold;';
-            } else if (value === 'RECAM - GPI') {
-                return 'background-color: #cc25e3; color: white; font-weight: bold;';
-            }
-            return '';
-        };
-
-
-        var realizadoCol = dg.datagrid('getColumnOption', 'change_type');
-        realizadoCol.styler = function (value, row, index) {
-            if (value === 'ALTA') {
-                return 'background-color: #2EF3BB; color: white; font-weight: bold;';
-            } else if (value === 'BAJA') {
-                return 'background-color: #F35A2E; color: white; font-weight: bold;';
-            } else if (value === 'REINGRESO') {
-                return 'background-color: #2E66F3; color: white; font-weight: bold;';
-            }
-            return '';
-        };
-
-        var cambioCol = dg.datagrid('getColumnOption', 'change_date');
-        cambioCol.styler = function (value, row, index) {
-            if (value != null) {
-                return 'background-color: #7F4995; color: white; font-weight: bold;';
-            }
-            return '';
-        };
-
-        // Recargar para aplicar estilos
-        dg.datagrid('reload');
-    });
-
+    // La presentación visual de la tabla se controla desde empleados.css.
+    // Evitamos fondos intensos por celda para mantener una lectura limpia.
 
     function consultarDatosExtraTABLA() {
         // Obtiene el índice seleccionado
@@ -750,7 +751,7 @@ function cambiarEstado() {
                 index: index
             },
             cache: false,
-            success: function (respuesta) {
+            success: function(respuesta) {
                 if (respuesta.error === true) {
                     alert('Error: ' + respuesta.msg);
                 } else {
@@ -758,7 +759,7 @@ function cambiarEstado() {
                     $('input[name="labelDepartment"]').val(respuesta.departmentName);
                 }
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 console.error("Error AJAX:", error);
             }
         });
@@ -805,7 +806,7 @@ function cambiarEstado() {
                 estado: estado
             },
             cache: false,
-            success: function (respuesta) {
+            success: function(respuesta) {
                 if (!respuesta || !respuesta.registros || respuesta.registros.length === 0) {
                     $.messager.alert('Info', 'No se encontraron datos para el reporte.', 'info');
                     return;
@@ -830,7 +831,7 @@ function cambiarEstado() {
                 // Descargar archivo Excel con fecha/hora
                 XLSX.writeFile(workbook, nombreArchivo);
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 console.error("Error AJAX:", error);
             }
         });
@@ -929,7 +930,7 @@ function cambiarEstado() {
         $('#altaPersonalDialog').dialog('open');
     }
 
-  function modalUsuarioMie() {
+    function modalUsuarioMie() {
         const selectedUser = $('#userTable').datagrid('getSelected');
 
         if (!selectedUser) {
@@ -986,6 +987,7 @@ function cambiarEstado() {
         // Abre el diálogo
         $('#expedienteDialog').dialog('open');
     }
+
     function actualizarSalarioTexto(newValue) {
         if (!newValue || isNaN(newValue)) {
             $('#salarioTextoInput').textbox('setValue', '');
@@ -1088,7 +1090,9 @@ function cambiarEstado() {
             return;
         }
         var listaActividades = actividades.split('\n')
-            .filter(function (item) { return item.trim() !== ''; });
+            .filter(function(item) {
+                return item.trim() !== '';
+            });
         //Recolectar todos los datos
         var row = $('#userTable').datagrid('getSelected');
 
@@ -1132,7 +1136,7 @@ function cambiarEstado() {
             xhrFields: {
                 responseType: 'blob'
             },
-            success: function (response) {
+            success: function(response) {
                 $.messager.progress('close');
 
                 // Crear un enlace temporal para descargar el PDF
@@ -1144,7 +1148,7 @@ function cambiarEstado() {
                 link.download = 'contrato_' + row.name + '.pdf';
                 link.click();
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 // Ocultar loader
                 ocultarLoader();
 
@@ -1153,6 +1157,7 @@ function cambiarEstado() {
             }
         });
     }
+
     function generarAltaPersonal() {
         var salarioBase = $('#salarioBase').numberbox('getValue');
         var salarioConvenido = $('#salarioConvenido').numberbox('getValue');
@@ -1189,7 +1194,7 @@ function cambiarEstado() {
             xhrFields: {
                 responseType: 'blob'
             },
-            success: function (response) {
+            success: function(response) {
                 $.messager.progress('close');
 
                 // Crear un enlace temporal para descargar el PDF
@@ -1202,7 +1207,7 @@ function cambiarEstado() {
                 link.click();
                 $('#salarioDialog').dialog('close');
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 // Ocultar loader
                 ocultarLoader();
 
@@ -1212,7 +1217,7 @@ function cambiarEstado() {
         });
     }
 
-  function generarDocumentoEntregaMIE() {
+    function generarDocumentoEntregaMIE() {
 
         var tipoSolicitud = $('#tipoSolicitud').combobox('getValue');
         var usuarioMIE = $('#usuarioMIE').textbox('getValue');
@@ -1229,7 +1234,7 @@ function cambiarEstado() {
         }
 
         var row = $('#userTable').datagrid('getSelected');
- 
+
 
         var datos = {
             id: row.employee_number_id,
@@ -1300,7 +1305,7 @@ function cambiarEstado() {
         }
 
         const documentos = {};
-        $('#expedienteForm input[name="docs"]').each(function () {
+        $('#expedienteForm input[name="docs"]').each(function() {
             const nombreDoc = $(this).val();
             documentos[nombreDoc] = $(this).is(':checked');
         });
@@ -1327,272 +1332,215 @@ function cambiarEstado() {
             url: 'index.php?c=pdf&m=generarExpediente',
             method: 'POST',
             data: datos,
-            xhrFields: { responseType: 'blob' },
-            success: function (response) {
+            xhrFields: {
+                responseType: 'blob'
+            },
+            success: function(response) {
                 $.messager.progress('close');
-                const blob = new Blob([response], { type: 'application/pdf' });
+                const blob = new Blob([response], {
+                    type: 'application/pdf'
+                });
                 const link = document.createElement('a');
                 link.href = window.URL.createObjectURL(blob);
                 link.download = 'expediente_' + selectedUser.name + '.pdf';
                 link.click();
                 $('#expedienteDialog').dialog('close');
             },
-            error: function (xhr, status, error) {
+            error: function(xhr, status, error) {
                 $.messager.progress('close');
                 console.error('Error generando expediente:', error);
                 $.messager.alert('Error', 'Hubo un error al generar el expediente.', 'error');
             }
         });
     }
+
     function ocultarLoader() {
         $.messager.progress('close');
     }
 
+    function formatoDepartamento(value, row, index) {
+        const departamento = String(value || '').trim().toUpperCase();
+
+        const colores = {
+            'DOBLEZ': 'dept-doblez',
+            'SOLDADURA': 'dept-soldadura',
+            'LASER': 'dept-laser',
+            'MAQUINADOS': 'dept-maquinados',
+            'COMERCIAL': 'dept-comercial',
+            'ASEGURAMIENTO DE CALIDAD': 'dept-calidad',
+            'CALIDAD': 'dept-calidad',
+            'COMPRAS': 'dept-compras',
+            'PRODUCCION': 'dept-produccion',
+            'DIRECCION': 'dept-direccion',
+            'LOGISTICA': 'dept-logistica',
+            'CONTRALORIA': 'dept-contraloria',
+            'PINTURA': 'dept-pintura',
+            'CONTABILIDAD': 'dept-contabilidad',
+            'INGENIERIA': 'dept-ingenieria',
+            'ALMACEN': 'dept-almacen',
+            'RH': 'dept-rh',
+            'RECURSOS HUMANOS': 'dept-rh',
+            'PLANEACION': 'dept-planeacion',
+            'MANTENIMIENTO': 'dept-mantenimiento',
+            'SEGURIDAD E HIGIENE': 'dept-seguridad',
+            'VIGILANCIA': 'dept-vigilancia',
+            'SISTEMAS': 'dept-sistemas',
+            'VENTAS': 'dept-ventas'
+        };
+
+        const clase = colores[departamento] || 'dept-default';
+
+        return `<span class="departamento-badge ${clase}">${value || 'SIN DEPARTAMENTO'}</span>`;
+    }
 </script>
 <style>
     .btn-cerrar {
-        background: #d9534f;
-        color: white;
+        background: #fff1f0;
+        color: #a52b25;
+        border: 1px solid #f3c5c1;
     }
 
     .btn-generar {
-        background: #5cb85c;
-        color: white;
+        background: #FFD000;
+        color: #17212f;
+        border: 1px solid #eabd00;
     }
 </style>
 
-<body>
-    <div class="container-fluid py-4">
-        <!-- Tabla de usuarios -->
-        <div class="row mb-4">
-            <div class="col-12">
-                <table id="userTable" class="easyui-datagrid w-100" title="Gestiónar empleados" style="height:360px;"
-                    data-options="singleSelect:true,collapsible:true" toolbar="#toolbar">
-                    <thead>
-                        <tr>
-                            <th data-options="field:'employee_number_id',width:100" align="center">Num Emp</th>
-                            <th data-options="field:'name',width:280">Nombre</th>
-                            <th data-options="field:'type',width:100" align="center">Empresa</th>
-                            <th data-options="field:'estado',width:100" align="center">Estado</th>
-                            <th data-options="field:'department',width:130" align="center">Departamento</th>
-                            <th data-options="field:'role_name',width:240">Cargo</th>
-                            <th data-options="field:'supervisor',width:280">Supervisor</th>
-                            <th data-options="field:'hire_date',width:155" align="center">Fecha de alta</th>
-                            <th data-options="field:'change_date',width:280" align="center">Cambio de estado</th>
-                            <th data-options="field:'change_type',width:155" align="center">Realizado</th>
-                            <th data-options="field:'role_wname',width:155" hidden></th>
-                            <th data-options="field:'genre_wname',width:155" hidden></th>
-                        </tr>
-                    </thead>
-                </table>
+<div class="container-fluid employee-page">
+    <section class="employee-panel">
+        <div class="employee-panel-header">
+            <div>
+                <h4>Directorio de empleados</h4>
+                <small>Selecciona un empleado para consultar su información.</small>
+            </div>
+        </div>
+        <table id="userTable"
+            class="easyui-datagrid employee-grid"
+            style="height:460px;width:100%;"
+            data-options="singleSelect:true,collapsible:false,fitColumns:false,nowrap:true,striped:true,rownumbers:false,autoRowHeight:false,scrollbarSize:14"
+            toolbar="#toolbar">
+            <thead>
+                <tr>
+                    <th data-options="field:'employee_number_id',width:90" align="center">Num Emp</th>
+                    <th data-options="field:'name',width:260">Nombre</th>
+                    <th data-options="field:'type',width:110,formatter:empresaBadge" align="center">Empresa</th>
+                    <th data-options="field:'estado',width:95,formatter:estadoBadge" align="center">Estado</th>
+                    <th data-options="field:'department',width:250,formatter:formatoDepartamento">Departamento</th>
+                    <th data-options="field:'role_name',width:280">Cargo</th>
+                    <th data-options="field:'supervisor',width:280">Supervisor</th>
+                    <th data-options="field:'hire_date',width:125" align="center">Fecha de alta</th>
+                    <th data-options="field:'change_date',width:160" align="center">Cambio de estado</th>
+                    <th data-options="field:'change_type',width:150,formatter:realizadoBadge" align="center">Realizado</th>
+                    <th data-options="field:'role_wname',width:155" hidden></th>
+                    <th data-options="field:'genre_wname',width:155" hidden></th>
+                </tr>
+            </thead>
+        </table>
+        <div id="toolbar">
+            <?php if ($_SESSION['user_type'] != 3): ?>
+                <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-add" plain="true" onclick="newUser()">Nuevo empleado</a>
+                <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-remove" plain="true" onclick="cambiarEstado()" id="bajaButton" disabled>Cambiar estado</a>
+            <?php endif; ?>
+            <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-print" plain="true" onclick="openModalReport()">Generar reporte</a>
+        </div>
+    </section>
 
-                <!-- Botones de la tabla -->
-                <div id="toolbar" class="mt-2">
-                    <?php if ($_SESSION['user_type'] != 3): ?>
-                        <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-add" plain="true"
-                            onclick="newUser()">Nuevo Empleado</a>
-                        <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-remove" plain="true"
-                            onclick="cambiarEstado()" id="bajaButton" disabled>Cambiar Estado</a>
-                    <?php endif; ?>
+    <section class="employee-panel employee-profile">
+        <form id="editForm">
+            <div class="employee-profile-header">
+                <div>
+                    <h4>Información del empleado</h4>
+                    <p>Datos personales e información de su relación laboral.</p>
+                </div>
+                <?php if ($_SESSION['user_type'] != 3): ?>
+                    <div class="employee-actions">
+                        <a href="javascript:void(0)" class="easyui-menubutton" id="btn_generar_doc"
+                            data-options="menu:'#menuGenerar'" iconCls="icon-print" disabled="true">Generar documentos</a>
+                        <div id="menuGenerar" style="width:230px;">
+                            <div onclick="generarContrato('Temporal')">Generar Contrato Temporal</div>
+                            <div onclick="generarContrato('Permanente')">Generar Contrato Permanente</div>
+                            <div onclick="modalUsuarioMie()">Alta usuario MIE</div>
+                            <div onclick="generarExpediente()">Expediente</div>
+                            <div onclick="modalAltaEmpleado()">Alta de Personal</div>
+                        </div>
+                        <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-edit" plain="true" onclick="editUser()" id="editButton" disabled>Editar empleado</a>
+                    </div>
+                <?php endif; ?>
+            </div>
 
-                    <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-print" plain="true"
-                        onclick="openModalReport()">Generar Reporte</a>
+            <div class="row g-3">
+                <div class="col-md-3 col-lg-2 text-center">
+                    <div class="employee-photo-container">
+                        <img src="assets/img/empleados/sin_imagen.png" id="preview-imagen" class="mb-2" alt="Fotografía del empleado">
+                        <label for="input-imagen" class="btn btn-primary btn-sm w-100" id="btn_edit_img">Subir imagen</label>
+                        <input type="file" id="input-imagen" accept="image/jpeg,image/png,image/webp" hidden>
+                    </div>
+                </div>
+                <div class="col-md-9 col-lg-10">
+                    <div class="row g-3">
+                        <div class="col-md-1" id="cont_estado"><label>Estado</label><input type="text" class="form-control" disabled value="BAJA"></div>
+                        <div class="col-md-2" id="cont_f_estado"><label>Fecha baja</label><input type="text" class="form-control" id="chan_f_b" disabled></div>
+                        <div class="col-md-9" id="cont_f_razon"><label>Razón de baja</label><input type="text" class="form-control" id="chan_f_rz" disabled></div>
+                        <div class="col-md-2"><label>Núm. empleado</label><input type="text" class="form-control" id="editID" name="labelEmployeeNumberId" disabled></div>
+                        <div class="col-md-2"><label>Empresa</label><select id="editTYPE" name="labelType" class="form-control" disabled>
+                                <option value=""></option>
+                                <option value="0">GPI</option>
+                                <option value="1">RECAM</option>
+                                <option value="2">RECAM - GPI</option>
+                            </select></div>
+                        <div class="col-md-4"><label>Nombre</label><input type="text" class="form-control" id="editName" name="labelName" disabled></div>
+                        <div class="col-md-2"><label>Fecha de ingreso</label><input type="text" class="form-control" name="labelHireDate" readonly disabled></div>
+                        <div class="col-md-2"><label>Género</label><select id="editGenre" name="labelGenre" class="form-control" disabled>
+                                <option value=""></option>
+                                <option value="0">FEMENINO</option>
+                                <option value="1">MASCULINO</option>
+                            </select></div>
+                        <div class="col-md-4"><label>NSS</label><input type="text" class="form-control" id="nss" name="nss" disabled></div>
+                        <div class="col-md-4"><label>CURP</label><input type="text" class="form-control" id="curp" name="curp" disabled></div>
+                        <div class="col-md-4"><label>RFC</label><input type="text" class="form-control" id="rfc" name="rfc" disabled></div>
+                        <div class="col-md-4"><label>Nacionalidad</label><input type="text" class="form-control" id="nationality" name="nationality" placeholder="País de origen" disabled></div>
+                        <div class="col-md-4"><label for="place_of_birth">Lugar de nacimiento</label><input type="text" class="form-control" id="place_of_birth" name="place_of_birth" placeholder="Ciudad de origen" disabled></div>
+                        <div class="col-md-4"><label for="marital_status">Estado civil</label><select class="form-select" id="marital_status" name="marital_status" disabled>
+                                <option value="">Seleccione estado civil</option>
+                                <option value="SOLTERO">SOLTERO/A</option>
+                                <option value="CASADO">CASADO/A</option>
+                                <option value="DIVORCIADO">DIVORCIADO/A</option>
+                                <option value="VIUDO">VIUDO/A</option>
+                                <option value="SEPARADO">SEPARADO/A</option>
+                            </select></div>
+                        <div class="col-12">
+                            <h5 class="employee-section-title">Información personal</h5>
+                        </div>
+                        <div class="col-md-6"><label>Fecha de nacimiento</label><input type="date" class="form-control" id="birth_date" name="birth_date" disabled></div>
+                        <div class="col-md-6"><label>Teléfono</label><input type="tel" class="form-control" id="phone" name="phone" disabled></div>
+                        <div class="col-12"><label>Dirección</label><input type="text" class="form-control" id="address" name="address" disabled></div>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        <!-- Formulario de edición -->
-        <div class="row">
-            <div class="col-12">
-                <form id="editForm">
-                    <div class="card p-4">
-                        <div class="d-flex justify-content-between align-items-center mb-3">
-                            <h4 class="mb-0">Detalles del Empleado</h4>
-                            <?php if ($_SESSION['user_type'] != 3): ?>
-                                <div style="display: flex; gap: 10px;">
-                                    <a href="javascript:void(0)" class="easyui-menubutton" id="btn_generar_doc"
-                                        data-options="menu:'#menuGenerar'" iconCls="icon-print">
-                                        Generar
-                                    </a>
-                                    <div id="menuGenerar" style="width:230px;">
-                                        <div onclick="generarContrato('Temporal')">Generar Contrato Temporal</div>
-                                        <div onclick="generarContrato('Permanente')">Generar Contrato Permanente</div>
-                                        <div onclick="modalUsuarioMie()">Alta usuario MIE</div>
-                                        <div onclick="generarExpediente()">Expediente</div>
-                                        <div onclick="modalAltaEmpleado()">Alta de Personal</div>
-                                    </div>
-                                    <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-edit" plain="true"
-                                        onclick="editUser()" id="editButton" disabled>Editar Usuario</a>
-                                </div>
-                            <?php endif; ?>
-                        </div>
-
-                        <div class="row mb-2">
-                            <div class="col-md-2 text-center">
-                                <img src="assets/img/empleados/sin_imagen.png" id="preview-imagen"
-                                    style="width: 260px; height: 260px; object-fit: cover; border: 1px solid black;"
-                                    class="mb-2 rounded" />
-
-
-                                <!-- Botón con estilo Bootstrap -->
-                                <label for="input-imagen" class="btn btn-primary btn-sm w-100" id="btn_edit_img">
-                                    Subir Imagen
-                                </label>
-                                <input type="file" id="input-imagen" accept="image/*" style="display: none;" />
-                            </div>
-
-
-                            <div class="col-md-10">
-                                <div class="row">
-                                    <div class="col-md-1" id="cont_estado">
-                                        <label>Estado</label>
-                                        <input type="text" class="form-control" disabled value="BAJA"
-                                            style="background-color: red;color:white">
-                                    </div>
-                                    <div class="col-md-2" id="cont_f_estado">
-                                        <label>Fecha Baja</label>
-                                        <input type="text" class="form-control" id="chan_f_b" disabled
-                                            style="background-color: red;color:white">
-                                    </div>
-                                    <div class="col-md-9" id="cont_f_razon">
-                                        <label>Razón baja</label>
-                                        <input type="text" class="form-control" id="chan_f_rz" disabled
-                                            style="background-color: red;color:white">
-                                    </div>
-                                    <div class="col-md-1">
-                                        <label>Num Emp</label>
-                                        <input type="text" class="form-control" id="editID" name="labelEmployeeNumberId"
-                                            disabled>
-                                    </div>
-                                    <div class="col-md-1">
-                                        <label>Empresa</label>
-                                        <select id="editTYPE" name="labelType" class="form-control" disabled>
-                                            <option value=""></option>
-                                            <option value="0">GPI</option>
-                                            <option value="1">RECAM</option>
-                                            <option value="2">RECAM - GPI</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <label>Nombre</label>
-                                        <input type="text" class="form-control" id="editName" name="labelName" disabled>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label>Fecha de ingreso</label>
-                                        <input type="text" class="form-control" name="labelHireDate" readonly disabled>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <label>Género</label>
-                                        <select id="editGenre" name="labelGenre" class="form-control" disabled>
-                                            <option value=""></option>
-                                            <option value="0">FEMENINO</option>
-                                            <option value="1">MASCULINO</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label>NSS</label>
-                                        <input type="text" class="form-control" id="nss" name="nss" disabled>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label>CURP</label>
-                                        <input type="text" class="form-control" id="curp" name="curp" disabled>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <label>RFC</label>
-                                        <input type="text" class="form-control" id="rfc" name="rfc" disabled>
-                                    </div>
-                                    <div class="col-md-4" style="margin-top:0.5%;">
-                                        <label>Nacionalidad</label>
-                                        <input type="text" class="form-control" id="nationality" name="nationality"
-                                            placeholder="País de origen" disabled>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label for="place_of_birth " class="form-label">Origen</label>
-                                        <input type="text" class="form-control" id="place_of_birth"
-                                            name="place_of_birth" placeholder="Ciudad de origen" disabled>
-                                    </div>
-                                    <div class="col-md-4 mb-3">
-                                        <label for="marital_status " class="form-label">Estado Civil</label>
-                                        <select class="form-select" id="marital_status" name="marital_status" disabled>
-                                            <option value="" selected>Seleccione su estado civil</option>
-                                            <option value="SOLTERO">SOLTERO/A</option>
-                                            <option value="CASADO">CASADO/A</option>
-                                            <option value="DIVORCIADO">DIVORCIADO/A</option>
-                                            <option value="VIUDO">VIUDO/A</option>
-                                            <option value="SEPARADO">SEPARADO/A</option>
-                                        </select>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <hr>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label>Fecha de nacimiento</label>
-                                        <input type="date" class="form-control" id="birth_date" name="birth_date"
-                                            disabled>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <label>Teléfono</label>
-                                        <input type="number" class="form-control" id="phone" name="phone" disabled>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <label>Dirección</label>
-                                        <input type="text" class="form-control" id="address" name="address" disabled>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="col-md-12">
-                            <h5>Información laboral</h5>
-                        </div>
-                        <hr>
-
-                        <div class="row mb-2">
-                            <div class="col-md-2">
-                                <label for="type_recam">Tipo Cliente</label>
-                                <select class="form-control" id="type_recam" name="type_recam" disabled>
-                                    <option value="">Seleccione una opción</option>
-                                    <option value="1">Administrativo</option>
-                                    <option value="2">Operativo</option>
-                                </select>
-                            </div>
-                            <div class="col-md-2">
-                                <label>Alta Recam</label>
-                                <input type="date" class="form-control" id="date_recam" name="date_recam" disabled>
-                            </div>
-                            <div class="col-md-4">
-                                <label>Puesto del empleado</label>
-                                <select id="editRole" name="labelRole" class="form-control"
-                                    onchange="consultarDatosExtra()" disabled></select>
-                            </div>
-                            <div class="col-md-4">
-                                <label>Departamento</label>
-                                <input type="text" class="form-control" id="editDepartment" name="labelDepartment"
-                                    disabled>
-                            </div>
-                        </div>
-
-                        <div class="mb-2">
-                            <label>Supervisor</label>
-                            <input type="text" class="form-control" id="editSupervisor" name="labelSupervisor" disabled>
-                        </div>
-
-                        <hr>
-
-                        <div class="mt-4">
-                            <button type="button" class="btn btn-warning w-100" id="editarUsuario"
-                                onclick="updateForm()" hidden>Editar</button>
-                        </div>
-                    </div>
-                </form>
+            <h5 class="employee-section-title">Información laboral</h5>
+            <div class="row g-3">
+                <div class="col-md-2"><label for="type_recam">Tipo de personal</label><select class="form-control" id="type_recam" name="type_recam" disabled>
+                        <option value="">Seleccione una opción</option>
+                        <option value="1">Administrativo</option>
+                        <option value="2">Operativo</option>
+                    </select></div>
+                <div class="col-md-2"><label>Alta RECAM</label><input type="date" class="form-control" id="date_recam" name="date_recam" disabled></div>
+                <div class="col-md-4"><label>Puesto del empleado</label><select id="editRole" name="labelRole" class="form-control" onchange="consultarDatosExtra()" disabled></select></div>
+                <div class="col-md-4"><label>Departamento</label><input type="text" class="form-control" id="editDepartment" name="labelDepartment" disabled></div>
+                <div class="col-12"><label>Supervisor</label><input type="text" class="form-control" id="editSupervisor" name="labelSupervisor" disabled></div>
             </div>
-        </div>
-    </div>
-
-</body>
+            <div class="mt-4">
+                <button type="button" class="btn w-100" id="editarUsuario" onclick="updateForm()" hidden>Guardar cambios</button>
+            </div>
+        </form>
+    </section>
+</div>
 
 <!--MODAL-->
 <div id="userDialog" class="easyui-dialog" title="Crear Empleado" style="width:800px;height:auto;padding:10px"
-    closed="true" buttons="#dlg-buttons">
+    closed="true" modal="true" buttons="#userDialog-buttons">
     <form id="userForm" method="post">
         <!-- ... dentro del <form> ... -->
         <div class="row">
@@ -1653,9 +1601,9 @@ function cambiarEstado() {
             </div>
             <div class="col-md-6 py-2">
                 <label for="new_rfc">RFC:</label>
-                <input id="new_rfc" name="new_rfc" type="text" class="form-control" pattern="^[a-zA-Z0-9]{13}$"
-                    maxlength="13" placeholder="13 caracteres alfanuméricos"
-                    title="RFC inválido. Debe tener 12 o 13 caracteres con el formato correcto">
+                <input id="new_rfc" name="new_rfc" type="text" class="form-control" pattern="^[A-Za-zÑñ&]{3,4}\d{6}[A-Za-z0-9]{3}$"
+                    minlength="12" maxlength="13" placeholder="RFC de 12 o 13 caracteres"
+                    title="Ingresa un RFC válido de 12 o 13 caracteres">
                 <small id="rfcError" class="text-danger"></small>
             </div>
             <div class="col-md-6 py-2">
@@ -1679,14 +1627,14 @@ function cambiarEstado() {
     </form>
 </div>
 <!-- Botones del modal -->
-<div id="dlg-buttons">
+<div id="userDialog-buttons">
     <button type="button" class="btn btn-success" id="crearUsuario" onclick="submitForm()">Crear</button>
     <button type="button" class="btn btn-danger" onclick="$('#userDialog').dialog('close')">Cancelar</button>
 </div>
 
 <!-- MODAL REPORTES -->
 <div id="modal_report" class="easyui-dialog" title="Reporte de Empleados" style="width:500px;height:auto;padding:10px"
-    closed="true" modal="true" buttons="#dlg-buttons">
+    closed="true" modal="true" buttons="#reportDialog-buttons">
 
     <form id="formReporte" method="post" style="display: flex; flex-direction: column; gap: 10px;">
         <!-- Empresa -->
@@ -1742,7 +1690,7 @@ function cambiarEstado() {
     </form>
 </div>
 
-<div id="dlg-buttons">
+<div id="reportDialog-buttons">
     <a href="javascript:void(0)" class="easyui-linkbutton btn-generar" onclick="generarReporte()">Generar</a>
     <a href="javascript:void(0)" class="easyui-linkbutton btn-cerrar"
         onclick="$('#modal_report').dialog('close')">Cerrar</a>

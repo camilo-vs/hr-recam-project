@@ -1,0 +1,1489 @@
+/* RECAM LASER | Gestión de empleados */
+:root {
+  --recam-yellow: #ffd000;
+  --recam-dark: #17212f;
+  --recam-text: #263445;
+  --recam-muted: #718096;
+  --recam-border: #e5eaf0;
+  --recam-background: #f4f6f9;
+}
+.employee-page {
+  background: var(--recam-background);
+  min-height: calc(100vh - 100px);
+  padding: 25px;
+  color: var(--recam-text);
+}
+.employee-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.employee-heading h2 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  color: var(--recam-dark);
+}
+.employee-heading p {
+  margin: 5px 0 0;
+  color: var(--recam-muted);
+  font-size: 13px;
+}
+.employee-tag {
+  background: #fff4bf;
+  color: #725b00;
+  border: 1px solid #f4df83;
+  border-radius: 30px;
+  padding: 8px 15px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.employee-panel {
+  background: #fff;
+  border: 1px solid var(--recam-border);
+  border-radius: 14px;
+  box-shadow: 0 5px 20px rgba(20, 35, 55, 0.045);
+  margin-bottom: 22px;
+  overflow: hidden;
+}
+.employee-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 17px 21px;
+  border-bottom: 1px solid #edf0f4;
+}
+.employee-panel-header h4 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 750;
+  color: var(--recam-dark);
+}
+.employee-panel-header small {
+  color: var(--recam-muted);
+  font-size: 12px;
+}
+#toolbar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+  padding: 14px 18px;
+  background: #fff;
+  border-top: 1px solid var(--recam-border);
+}
+#toolbar .easyui-linkbutton,
+.employee-actions .easyui-linkbutton {
+  height: 35px;
+  border-radius: 8px;
+  border: 1px solid #dce2e9;
+  background: #fff;
+  color: var(--recam-dark);
+  padding: 0 12px;
+}
+#toolbar .easyui-linkbutton:hover,
+.employee-actions .easyui-linkbutton:hover {
+  background: #fff8d8;
+  border-color: var(--recam-yellow);
+}
+.datagrid {
+  border: 0 !important;
+}
+.datagrid .panel-header {
+  background: #fff !important;
+  border: 0 !important;
+  padding: 16px 20px !important;
+}
+.datagrid .panel-title {
+  color: var(--recam-dark);
+  font-size: 15px;
+  font-weight: 750;
+}
+.datagrid .datagrid-header,
+.datagrid .datagrid-header td {
+  background: #f7f9fc !important;
+  color: #526174;
+  font-size: 12px;
+  font-weight: 750;
+  border-color: #e9edf2;
+}
+.datagrid .datagrid-body td {
+  border-color: #edf0f4;
+  color: #344256;
+  font-size: 12px;
+}
+.datagrid-row {
+  height: 38px;
+}
+.datagrid-row-over td {
+  background: #fff9df !important;
+}
+.datagrid-row-selected td {
+  background: #fff2b5 !important;
+  color: #17212f !important;
+}
+.datagrid .datagrid-pager {
+  background: #fff;
+  border-top: 1px solid var(--recam-border);
+}
+.employee-profile {
+  padding: 22px;
+}
+.employee-profile-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 22px;
+}
+.employee-profile-header h4 {
+  font-size: 18px;
+  font-weight: 800;
+  color: var(--recam-dark);
+  margin: 0;
+}
+.employee-profile-header p {
+  color: var(--recam-muted);
+  font-size: 12px;
+  margin: 4px 0 0;
+}
+.employee-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.employee-photo-container {
+  background: #f8fafc;
+  border: 1px solid var(--recam-border);
+  border-radius: 13px;
+  padding: 12px;
+  text-align: center;
+}
+#preview-imagen {
+  width: 100%;
+  max-width: 230px;
+  height: 230px;
+  object-fit: cover;
+  border-radius: 11px;
+  border: 1px solid #dce3eb;
+  background: #fff;
+}
+#btn_edit_img {
+  margin-top: 10px;
+  border-radius: 8px;
+  font-weight: 650;
+  background: var(--recam-dark);
+  border-color: var(--recam-dark);
+}
+#editForm label,
+#userForm label,
+#formReporte label {
+  display: block;
+  margin-bottom: 6px;
+  color: #526174;
+  font-size: 12px;
+  font-weight: 700;
+}
+#editForm .form-control,
+#editForm .form-select,
+#userForm .form-control,
+#userForm select,
+#userForm textarea,
+#formReporte .form-control {
+  min-height: 39px;
+  border: 1px solid #dce3eb;
+  border-radius: 8px;
+  color: #344256;
+  font-size: 13px;
+  box-shadow: none;
+}
+#editForm .form-control:focus,
+#editForm .form-select:focus,
+#userForm .form-control:focus,
+#userForm select:focus,
+#userForm textarea:focus {
+  border-color: #d7ad00;
+  box-shadow: 0 0 0 3px rgba(255, 208, 0, 0.15);
+}
+#editForm .form-control:disabled,
+#editForm .form-select:disabled {
+  background: #f8fafc;
+  color: #536174;
+  opacity: 1;
+}
+.employee-section-title {
+  margin: 24px 0 16px;
+  padding: 10px 13px;
+  background: #f8fafc;
+  border-left: 4px solid var(--recam-yellow);
+  border-radius: 5px;
+  color: var(--recam-dark);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+#cont_estado .form-control,
+#cont_f_estado .form-control,
+#cont_f_razon .form-control {
+  background: #fff1f0 !important;
+  border-color: #f3c5c1;
+  color: #a52b25 !important;
+  font-weight: 650;
+}
+#editarUsuario {
+  min-height: 43px;
+  border: 0;
+  border-radius: 9px;
+  background: var(--recam-yellow);
+  color: var(--recam-dark);
+  font-weight: 800;
+}
+#editarUsuario:hover {
+  background: #eabd00;
+}
+.window {
+  border: 0 !important;
+  border-radius: 13px !important;
+  overflow: hidden;
+  box-shadow: 0 18px 55px rgba(15, 23, 42, 0.2) !important;
+}
+.window .window-header {
+  background: var(--recam-dark) !important;
+  padding: 13px 16px !important;
+}
+.window .panel-title {
+  color: #fff !important;
+  font-weight: 750;
+}
+.window .window-header .panel-tool a {
+  filter: brightness(0) invert(1);
+}
+.window .window-body {
+  padding: 20px !important;
+  background: #fff;
+}
+.window .dialog-button {
+  padding: 12px 16px !important;
+  background: #f8fafc !important;
+  border-top: 1px solid var(--recam-border);
+}
+.window .dialog-button .btn {
+  min-width: 95px;
+  border-radius: 7px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.menu {
+  border-radius: 9px;
+  border: 1px solid var(--recam-border);
+  box-shadow: 0 8px 25px rgba(15, 23, 42, 0.12);
+}
+.menu .menu-item {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.menu .menu-active {
+  background: #fff5c7;
+  color: var(--recam-dark);
+}
+@media (max-width: 768px) {
+  .employee-page {
+    padding: 12px;
+  }
+  .employee-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  .employee-profile {
+    padding: 14px;
+  }
+  .employee-profile-header {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+  #preview-imagen {
+    max-width: 180px;
+    height: 180px;
+  }
+  #toolbar {
+    align-items: stretch;
+  }
+  #toolbar .easyui-linkbutton {
+    margin: 2px 0;
+  }
+}
+
+/* =====================================================
+   AJUSTES UI 2.1 - TABLA, MODALES Y MENSAJES EASYUI
+===================================================== */
+.employee-grid {
+  width: 100% !important;
+}
+.employee-panel .datagrid-wrap {
+  border: 0 !important;
+}
+.employee-panel .datagrid-view {
+  border: 0 !important;
+}
+.employee-panel .datagrid-header {
+  border-bottom: 1px solid #dfe5ec !important;
+}
+.employee-panel .datagrid-header-row,
+.employee-panel .datagrid-row {
+  height: auto !important;
+}
+.employee-panel .datagrid-header td {
+  padding: 11px 8px !important;
+  white-space: normal !important;
+  line-height: 1.35;
+}
+.employee-panel .datagrid-body td {
+  padding: 9px 8px !important;
+  line-height: 1.4;
+  vertical-align: middle;
+}
+.employee-panel .datagrid-cell {
+  white-space: normal !important;
+  overflow-wrap: anywhere;
+}
+.employee-panel .datagrid-header .datagrid-cell span {
+  font-size: 11px !important;
+}
+.employee-panel .datagrid-row-alt td {
+  background: #fafbfd;
+}
+.employee-panel .datagrid-row-selected td {
+  background: #fff2bd !important;
+  color: #17212f !important;
+}
+.employee-panel .datagrid-header-row td:first-child,
+.employee-panel .datagrid-row td:first-child {
+  border-left: 0;
+}
+#toolbar {
+  border-top: 0;
+  border-bottom: 1px solid var(--recam-border);
+  padding: 12px 16px;
+}
+#toolbar .l-btn,
+.employee-actions .l-btn {
+  border-radius: 8px !important;
+  min-height: 34px;
+}
+#toolbar .l-btn-text,
+.employee-actions .l-btn-text {
+  font-weight: 650;
+}
+
+/* Ventanas EasyUI: estilo claro y consistente */
+.window {
+  border: 1px solid #dfe5ec !important;
+  border-radius: 15px !important;
+  overflow: hidden !important;
+  box-shadow: 0 22px 65px rgba(15, 23, 42, 0.22) !important;
+}
+.window .window-header {
+  background: #17212f !important;
+  padding: 15px 18px !important;
+  border: 0 !important;
+}
+.window .panel-title {
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+}
+.window .window-header .panel-tool a {
+  opacity: 0.9;
+}
+.window .window-body {
+  padding: 22px !important;
+  background: #fff !important;
+  color: #263445;
+}
+.window .dialog-button {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  padding: 13px 18px !important;
+  background: #f8fafc !important;
+  border-top: 1px solid #e8edf3 !important;
+}
+.window .dialog-button .l-btn {
+  min-width: 100px;
+  height: 35px;
+  border-radius: 8px !important;
+  border: 1px solid #dce3eb !important;
+  background: #fff !important;
+}
+.window .dialog-button .l-btn:first-child {
+  background: #ffd000 !important;
+  border-color: #eabd00 !important;
+  color: #17212f !important;
+}
+.window .dialog-button .l-btn-text {
+  font-weight: 700;
+}
+.window-mask {
+  background: rgba(15, 23, 42, 0.48) !important;
+  opacity: 1 !important;
+}
+.window .form-control,
+.window input:not([type="checkbox"]):not([type="radio"]),
+.window select,
+.window textarea {
+  border-radius: 8px;
+}
+
+/* Alertas y confirmaciones de $.messager */
+.messager-window {
+  border: 1px solid #dfe5ec !important;
+  border-radius: 14px !important;
+  overflow: hidden !important;
+  box-shadow: 0 18px 55px rgba(15, 23, 42, 0.25) !important;
+}
+.messager-window .window-header {
+  background: #17212f !important;
+  padding: 13px 16px !important;
+}
+.messager-window .panel-title {
+  color: #fff !important;
+  font-size: 14px !important;
+  font-weight: 750 !important;
+}
+.messager-window .window-body {
+  padding: 20px 20px 16px !important;
+  background: #fff !important;
+  color: #344256 !important;
+  font-size: 13px !important;
+  line-height: 1.55;
+}
+.messager-window .messager-button {
+  padding: 0 18px 15px !important;
+  text-align: right;
+}
+.messager-window .messager-button .l-btn {
+  min-width: 90px;
+  height: 35px;
+  border-radius: 8px !important;
+  border: 1px solid #eabd00 !important;
+  background: #ffd000 !important;
+  color: #17212f !important;
+}
+.messager-window .messager-button .l-btn-text {
+  font-weight: 750;
+}
+.messager-window .messager-icon {
+  margin-right: 13px;
+}
+.messager-window .messager-body {
+  min-height: 55px;
+}
+
+/* Botón Generar documentos bloqueado hasta seleccionar fila */
+#btn_generar_doc.l-btn-disabled,
+#btn_generar_doc.l-btn-disabled:hover {
+  opacity: 0.42 !important;
+  cursor: not-allowed !important;
+  background: #eef1f5 !important;
+  border-color: #dce2e9 !important;
+}
+#btn_generar_doc:not(.l-btn-disabled) {
+  background: #ffd000 !important;
+  border-color: #eabd00 !important;
+  color: #17212f !important;
+}
+#btn_generar_doc:not(.l-btn-disabled):hover {
+  background: #edc000 !important;
+}
+
+@media (max-width: 768px) {
+  .window {
+    max-width: calc(100vw - 24px) !important;
+  }
+  .window .window-body {
+    padding: 15px !important;
+  }
+  .employee-panel .datagrid-body td {
+    padding: 7px 6px !important;
+  }
+}
+
+/* =====================================================
+   REDISEÑO 3.0 — DIRECTORIO DE EMPLEADOS
+   Tabla limpia, sobria y sin efectos bruscos al pasar el cursor.
+===================================================== */
+.employee-panel:first-of-type {
+  border: 1px solid #e6eaf0 !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(22, 34, 51, 0.055) !important;
+}
+.employee-panel:first-of-type .datagrid {
+  border: 0 !important;
+  background: #fff !important;
+}
+.employee-panel:first-of-type .datagrid-wrap,
+.employee-panel:first-of-type .datagrid-view,
+.employee-panel:first-of-type .datagrid-view1,
+.employee-panel:first-of-type .datagrid-view2 {
+  border: 0 !important;
+}
+.employee-panel:first-of-type .datagrid-header {
+  background: #f5f7fa !important;
+  border: 0 !important;
+  border-bottom: 1px solid #e7ebf0 !important;
+}
+.employee-panel:first-of-type .datagrid-header td {
+  background: #f5f7fa !important;
+  border-color: #edf0f4 !important;
+  padding: 0 13px !important;
+  height: 46px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell {
+  height: auto !important;
+  line-height: 1.25 !important;
+  padding: 0 !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell span {
+  color: #657286 !important;
+  font-size: 10px !important;
+  font-weight: 800 !important;
+  letter-spacing: 0.055em !important;
+  text-transform: uppercase !important;
+}
+.employee-panel:first-of-type .datagrid-body {
+  background: #fff !important;
+}
+.employee-panel:first-of-type .datagrid-body td {
+  background: #fff !important;
+  border-color: #f0f2f5 !important;
+  border-bottom: 1px solid #eef1f4 !important;
+  padding: 0 13px !important;
+  height: 49px !important;
+  color: #344054 !important;
+  font-size: 12px !important;
+  transition: background-color 0.12s ease !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-cell {
+  padding: 0 !important;
+  line-height: 1.35 !important;
+  white-space: nowrap !important;
+  text-overflow: ellipsis !important;
+}
+/* Hover neutral: sin zoom, sombras ni cambio amarillo exagerado. */
+.employee-panel:first-of-type .datagrid-row-over td,
+.employee-panel:first-of-type .datagrid-row-over td div {
+  background: #f7f9fc !important;
+  color: #263445 !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td,
+.employee-panel:first-of-type .datagrid-row-selected td div {
+  background: #fff7d6 !important;
+  color: #17212f !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td:first-child {
+  box-shadow: inset 3px 0 0 #e6b900 !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td {
+  background: #fbfcfd !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt.datagrid-row-over td {
+  background: #f7f9fc !important;
+}
+.employee-panel:first-of-type .datagrid-cell-rownumber {
+  color: #98a2b3 !important;
+  background: #fafbfc !important;
+  font-size: 11px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell-rownumber {
+  background: #f5f7fa !important;
+}
+.employee-panel:first-of-type .datagrid-pager {
+  padding: 9px 12px !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-top: 1px solid #edf0f4 !important;
+}
+.employee-panel:first-of-type .datagrid-pager .l-btn {
+  border-radius: 6px !important;
+}
+.employee-panel:first-of-type .datagrid-header td,
+.employee-panel:first-of-type .datagrid-body td {
+  vertical-align: middle !important;
+}
+#toolbar {
+  min-height: 58px !important;
+  padding: 11px 16px !important;
+  background: #fff !important;
+  border: 0 !important;
+  border-top: 1px solid #edf0f4 !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+}
+#toolbar .l-btn {
+  height: 34px !important;
+  padding: 0 12px !important;
+  border: 1px solid #e2e7ed !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  color: #344054 !important;
+  box-shadow: none !important;
+}
+#toolbar .l-btn:hover {
+  background: #f5f7fa !important;
+  border-color: #cbd3dd !important;
+}
+#toolbar .l-btn-text {
+  font-size: 11px !important;
+  font-weight: 700 !important;
+}
+.employee-panel:first-of-type .datagrid-body tr {
+  cursor: pointer !important;
+}
+@media (max-width: 900px) {
+  .employee-panel:first-of-type .datagrid-body td {
+    padding: 0 9px !important;
+  }
+  .employee-panel:first-of-type .datagrid-header td {
+    padding: 0 9px !important;
+  }
+}
+
+/* =====================================================
+   REDISEÑO COLORIDO Y FUNCIONAL | DIRECTORIO DE EMPLEADOS
+   Colores por tipo de información, sin efectos agresivos.
+===================================================== */
+.employee-panel:first-of-type {
+  border: 1px solid #dce4ee !important;
+  border-radius: 16px !important;
+  box-shadow: 0 8px 28px rgba(23, 33, 47, 0.07) !important;
+}
+.employee-panel:first-of-type .employee-panel-header {
+  background: linear-gradient(110deg, #172b4d 0%, #244b78 100%) !important;
+  border: 0 !important;
+  padding: 19px 22px !important;
+}
+.employee-panel:first-of-type .employee-panel-header h4 {
+  color: #fff !important;
+  font-size: 17px !important;
+}
+.employee-panel:first-of-type .employee-panel-header small {
+  color: #d5e5f8 !important;
+}
+.employee-panel:first-of-type .employee-panel-header:before {
+  content: "";
+  width: 5px;
+  height: 38px;
+  border-radius: 8px;
+  background: #ffd000;
+  margin-right: 13px;
+}
+.employee-panel:first-of-type .employee-panel-header > div {
+  flex: 1;
+}
+
+/* Barra de acciones: cada acción tiene una identidad visual. */
+#toolbar {
+  background: #f7f9fc !important;
+  border-bottom: 1px solid #e3e9f1 !important;
+  padding: 13px 18px !important;
+}
+#toolbar .l-btn {
+  height: 38px !important;
+  border-radius: 9px !important;
+  padding: 0 15px !important;
+  font-weight: 700 !important;
+  transition:
+    filter 0.15s ease,
+    transform 0.15s ease !important;
+}
+#toolbar .l-btn:hover {
+  filter: brightness(0.96);
+  transform: translateY(-1px);
+}
+#toolbar .l-btn:nth-child(1) {
+  background: #e8f7ee !important;
+  border-color: #b9e5c9 !important;
+  color: #187443 !important;
+}
+#toolbar .l-btn:nth-child(2) {
+  background: #fff1e7 !important;
+  border-color: #f3cfb5 !important;
+  color: #a94d17 !important;
+}
+#toolbar .l-btn:nth-child(3) {
+  background: #eaf2ff !important;
+  border-color: #c9dafa !important;
+  color: #2859a5 !important;
+}
+
+/* Encabezados con jerarquía y acentos de color. */
+.employee-panel:first-of-type .datagrid-header {
+  background: #edf2f8 !important;
+  border-bottom: 2px solid #d8e1ec !important;
+}
+.employee-panel:first-of-type .datagrid-header td {
+  background: #edf2f8 !important;
+  border-right: 1px solid #e0e7ef !important;
+  padding: 14px 12px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell {
+  color: #34445b !important;
+  font-size: 10px !important;
+  font-weight: 850 !important;
+  letter-spacing: 0.07em !important;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(3) {
+  box-shadow: inset 0 3px #3984d6;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(4) {
+  box-shadow: inset 0 3px #8b63c7;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(5) {
+  box-shadow: inset 0 3px #20a36b;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(6) {
+  box-shadow: inset 0 3px #8b63c7;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(7) {
+  box-shadow: inset 0 3px #e09a32;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(8) {
+  box-shadow: inset 0 3px #2699a8;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(9) {
+  box-shadow: inset 0 3px #3984d6;
+}
+.employee-panel:first-of-type .datagrid-header td:nth-child(10) {
+  box-shadow: inset 0 3px #d17a35;
+}
+
+/* Filas y celdas: colores pastel por dato importante.
+   EasyUI incluye la columna de número de fila en la primera posición. */
+.employee-panel:first-of-type .datagrid-body td {
+  height: 4px !important;
+  padding: 0 13px !important;
+  border-right: 1px solid #edf1f6 !important;
+  border-bottom: 1px solid #e8edf4 !important;
+  color: #26364a !important;
+  font-size: 12px !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-cell {
+  padding: 0 !important;
+  line-height: 1.4 !important;
+  font-weight: 550 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(1) {
+  background: #f1f4f8 !important;
+  color: #7b8797 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(2) {
+  background: #f4f8ff !important;
+  color: !important;
+  font-weight: 800 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(3) {
+  background: #fff !important;
+  color: #172b45 !important;
+  font-weight: 800 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(4) {
+  background: #f1f5ff !important;
+  color: #315ca6 !important;
+  font-weight: 750 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(5) {
+  background: #edf9f2 !important;
+  color: #187443 !important;
+  font-weight: 850 !important;
+}
+
+/* Hover coordinado: resalta toda la fila con un borde azul, sin parpadeos. */
+.employee-panel:first-of-type .datagrid-row-over td {
+  background: #e8f3ff !important;
+  color: #173b66 !important;
+  border-top: 1px solid #b8d7fa !important;
+  border-bottom: 1px solid #b8d7fa !important;
+}
+.employee-panel:first-of-type .datagrid-row-over td:first-child {
+  box-shadow: inset 4px 0 #3984d6 !important;
+}
+.employee-panel:first-of-type .datagrid-row-over td .datagrid-cell {
+  background: transparent !important;
+}
+
+/* Selección clara y notoria, distinta al hover. */
+.employee-panel:first-of-type .datagrid-row-selected td {
+  background: #fff0b8 !important;
+  color: #493b08 !important;
+  border-top: 1px solid #e9c64e !important;
+  border-bottom: 1px solid #e9c64e !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td:first-child {
+  box-shadow: inset 5px 0 #e2ad00 !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td .datagrid-cell {
+  background: transparent !important;
+  color: inherit !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td:nth-child(5) {
+  font-weight: 900 !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(3) {
+  background: #fbfdff !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(4) {
+  background: #eaf0ff !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(5) {
+  background: #e5f6ec !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(6) {
+  background: #f0eaff !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(7) {
+  background: #fff3df !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(8) {
+  background: #e6f6f8 !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(9) {
+  background: #eaf2ff !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(10) {
+  background: #ffefe3 !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td:nth-child(11) {
+  background: #f2eaff !important;
+}
+
+/* Filtros más visibles y coherentes con la cabecera. */
+.employee-panel:first-of-type .datagrid-header .datagrid-filter {
+  margin: 7px 0 2px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-filter input {
+  height: 31px !important;
+  border: 1px solid #cbd7e5 !important;
+  border-radius: 7px !important;
+  background: #fff !important;
+  padding: 0 9px !important;
+  color: #26364a !important;
+  font-size: 11px !important;
+  box-shadow: inset 0 1px 2px rgba(20, 40, 70, 0.04) !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-filter input:focus {
+  border-color: #3984d6 !important;
+  outline: 0 !important;
+  box-shadow: 0 0 0 3px rgba(57, 132, 214, 0.13) !important;
+}
+
+/* =====================================================
+   AJUSTE 5.0 | TABLA COMPACTA + FOTO DE EMPLEADO
+   Más registros visibles, menos espacio vertical y lectura rápida.
+===================================================== */
+.employee-panel:first-of-type .datagrid-header td {
+  height: 34px !important;
+  padding: 3px 7px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell {
+  font-size: 9px !important;
+  line-height: 1.15 !important;
+  letter-spacing: 0.045em !important;
+  white-space: nowrap !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-filter {
+  margin: 3px 0 1px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-filter input {
+  height: 24px !important;
+  min-width: 42px !important;
+  padding: 0 5px !important;
+  font-size: 10px !important;
+  border-radius: 5px !important;
+}
+.employee-panel:first-of-type .datagrid-body td {
+  height: 32px !important;
+  padding: 0 7px !important;
+  font-size: 10px !important;
+  line-height: 1.15 !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-cell {
+  height: 31px !important;
+  line-height: 31px !important;
+  padding: 0 2px !important;
+  font-size: 10px !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-row {
+  height: 32px !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-row-over td {
+  background: #e7f2ff !important;
+  color: #173b66 !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-row-selected td {
+  background: #fff0b8 !important;
+  color: #493b08 !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-cell-rownumber {
+  font-size: 9px !important;
+  line-height: 31px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell-rownumber {
+  font-size: 9px !important;
+}
+.employee-panel:first-of-type .datagrid-view {
+  border-radius: 0 0 12px 12px !important;
+}
+#toolbar {
+  min-height: 43px !important;
+  padding: 6px 12px !important;
+  gap: 6px !important;
+}
+#toolbar .l-btn {
+  height: 29px !important;
+  padding: 0 9px !important;
+}
+#toolbar .l-btn-text {
+  font-size: 10px !important;
+}
+
+/* Fotografía: marco compacto, centrado y sin deformar el rostro. */
+.employee-photo-container {
+  width: 100% !important;
+  max-width: 205px !important;
+  margin: 0 auto !important;
+  padding: 9px !important;
+  border: 1px solid #d8e2ef !important;
+  border-radius: 14px !important;
+  background: linear-gradient(145deg, #f3f7fc 0%, #e8eef7 100%) !important;
+  box-shadow: 0 5px 16px rgba(25, 45, 75, 0.08) !important;
+}
+#preview-imagen {
+  display: block !important;
+  width: 100% !important;
+  max-width: none !important;
+  height: 205px !important;
+  object-fit: contain !important;
+  object-position: center !important;
+  padding: 4px !important;
+  border: 1px solid #d5dfeb !important;
+  border-radius: 10px !important;
+  background: #fff !important;
+}
+#btn_edit_img {
+  display: block !important;
+  width: 100% !important;
+  margin-top: 7px !important;
+  padding: 6px 8px !important;
+  border-radius: 7px !important;
+  font-size: 10px !important;
+  font-weight: 700 !important;
+}
+@media (max-width: 768px) {
+  .employee-panel:first-of-type .datagrid-body .datagrid-cell {
+    font-size: 9px !important;
+  }
+  .employee-photo-container {
+    max-width: 170px !important;
+  }
+  #preview-imagen {
+    height: 170px !important;
+  }
+}
+
+/* Ajuste final: tabla limpia, sin columna de numeración duplicada. */
+.employee-panel:first-of-type .datagrid-header td,
+.employee-panel:first-of-type .datagrid-body td {
+  border-right: 1px solid #e8edf3 !important;
+}
+.employee-panel:first-of-type .datagrid-body td {
+  background: #fff !important;
+  color: #26364a !important;
+  height: 34px !important;
+  padding: 0 9px !important;
+  font-size: 10px !important;
+}
+.employee-panel:first-of-type .datagrid-row:nth-child(even) td {
+  background: #f8fafc !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(1) {
+  font-weight: 700 !important;
+  color: #294b72 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(2) {
+  font-weight: 650 !important;
+  color: #203b5b !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(5) {
+  background: #f4f8f5 !important;
+  color: #355c45 !important;
+}
+.employee-panel:first-of-type .datagrid-body td:nth-child(9) {
+  background: #f7f9fc !important;
+  color: #52647a !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-row-over td {
+  background: #edf4fb !important;
+  color: #203b5b !important;
+}
+.employee-panel:first-of-type .datagrid-body .datagrid-row-selected td {
+  background: #fff4cf !important;
+  color: #473b18 !important;
+}
+.employee-panel:first-of-type
+  .datagrid-body
+  .datagrid-row-selected
+  td:nth-child(5) {
+  background: #fff4cf !important;
+}
+.table-badge {
+  display: inline-block;
+  min-width: 48px;
+  padding: 3px 8px;
+  border-radius: 12px;
+  font-size: 9px;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  text-align: center;
+  white-space: nowrap;
+}
+.status-active {
+  color: #17683a;
+  background: #dff4e7;
+  border: 1px solid #b8e4c8;
+}
+.status-inactive {
+  color: #a52d2d;
+  background: #fde5e5;
+  border: 1px solid #f3c5c5;
+}
+.company-recam {
+  color: #245b9a;
+  background: #e5efff;
+  border: 1px solid #cbdcf7;
+}
+.company-gpi {
+  color: #80531b;
+  background: #fff0d9;
+  border: 1px solid #f1d7ae;
+}
+.company-both {
+  color: #67439a;
+  background: #eee7fa;
+  border: 1px solid #d9c9f0;
+}
+.event-up {
+  color: #17683a;
+  background: #e2f4e8;
+  border: 1px solid #c5e7d0;
+}
+.event-down {
+  color: #a52d2d;
+  background: #fde5e5;
+  border: 1px solid #f3c5c5;
+}
+.event-return {
+  color: #245b9a;
+  background: #e5efff;
+  border: 1px solid #cbdcf7;
+}
+/* Fotografía más protagonista: grande, centrada y sin recorte. */
+.employee-photo-container {
+  max-width: 300px !important;
+  margin: 0 auto !important;
+  padding: 12px !important;
+}
+#preview-imagen {
+  width: 100% !important;
+  height: 300px !important;
+  max-width: 100% !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  display: block !important;
+  margin: 0 auto 8px !important;
+  background: #fff !important;
+}
+@media (min-width: 992px) {
+  .employee-profile .col-md-3.col-lg-2 {
+    flex: 0 0 25%;
+    max-width: 25%;
+  }
+  .employee-profile .col-md-9.col-lg-10 {
+    flex: 0 0 75%;
+    max-width: 75%;
+  }
+}
+@media (max-width: 768px) {
+  .employee-photo-container {
+    max-width: 250px !important;
+  }
+  #preview-imagen {
+    height: 250px !important;
+  }
+}
+
+/* =====================================================
+   AJUSTE 7.0 — ALINEACIÓN REAL DE CABECERA Y CUERPO
+   Evita que el padding de los TD altere los anchos calculados por EasyUI.
+===================================================== */
+.employee-panel:first-of-type .datagrid-header td,
+.employee-panel:first-of-type .datagrid-body td {
+  padding: 0 !important;
+  box-sizing: border-box !important;
+  border-right: 1px solid #edf0f3 !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell,
+.employee-panel:first-of-type .datagrid-body .datagrid-cell {
+  box-sizing: border-box !important;
+  padding: 0 8px !important;
+  margin: 0 !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  white-space: nowrap !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell {
+  height: 34px !important;
+  line-height: 34px !important;
+}
+.employee-panel:first-of-type .datagrid-header .datagrid-cell span {
+  display: inline-block !important;
+  line-height: 34px !important;
+  vertical-align: middle !important;
+}
+.employee-panel:first-of-type .datagrid-body td {
+  height: 34px !important;
+  font-size: 10px !important;
+  color: #344054 !important;
+  background: #fff !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td {
+  background: #f8fafc !important;
+}
+.employee-panel:first-of-type .datagrid-row-over td {
+  background: #f1f5f9 !important;
+  color: #263445 !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td {
+  background: #fff4c2 !important;
+  color: #263445 !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td:first-child {
+  box-shadow: inset 3px 0 0 #d6a900 !important;
+}
+/* El color se reserva para datos que realmente requieren atención. */
+.employee-panel:first-of-type .datagrid-body td {
+  background-color: transparent !important;
+}
+.employee-panel:first-of-type .datagrid-row-alt td {
+  background-color: #f8fafc !important;
+}
+.employee-panel:first-of-type .datagrid-row-over td {
+  background-color: #f1f5f9 !important;
+}
+.employee-panel:first-of-type .datagrid-row-selected td {
+  background-color: #fff4c2 !important;
+}
+.table-badge {
+  min-width: 0 !important;
+  padding: 2px 7px !important;
+  font-size: 9px !important;
+  border-radius: 10px !important;
+}
+/* Empresa: una identificación discreta por compañía. */
+.company-recam {
+  color: #245b9a !important;
+  background: #eaf1fb !important;
+  border: 1px solid #d5e1f2 !important;
+}
+.company-gpi {
+  color: #875b20 !important;
+  background: #fbf1e3 !important;
+  border: 1px solid #efdfc7 !important;
+}
+.company-both {
+  color: #62518a !important;
+  background: #f0edf7 !important;
+  border: 1px solid #ded8ec !important;
+}
+/* Estado y tipo de movimiento mantienen colores semánticos. */
+.status-active {
+  color: #17683a !important;
+  background: #e2f3e8 !important;
+  border: 1px solid #c5e5d0 !important;
+}
+.status-inactive {
+  color: #a52d2d !important;
+  background: #fbe7e7 !important;
+  border: 1px solid #efcccc !important;
+}
+.event-up {
+  color: #17683a !important;
+  background: #e2f3e8 !important;
+  border: 1px solid #c5e5d0 !important;
+}
+.event-down {
+  color: #a52d2d !important;
+  background: #fbe7e7 !important;
+  border: 1px solid #efcccc !important;
+}
+.event-return {
+  color: #245b9a !important;
+  background: #eaf1fb !important;
+  border: 1px solid #d5e1f2 !important;
+}
+
+
+.departamento-badge {
+    display: block;
+    padding: 5px 7px;
+    border-radius: 6px;
+    text-align: center;
+    font-size: 10px;
+    font-weight: 750;
+    white-space: normal;
+    letter-spacing: .1px;
+    border: 1px solid rgba(0,0,0,.045);
+}
+
+/* Departamentos - Pasteles */
+.dept-doblez        { background:#DCE9FF; color:#244B86; }
+.dept-soldadura     { background:#FFE5CC; color:#94501D; }
+.dept-laser         { background:#EADFFF; color:#69429A; }
+.dept-maquinados    { background:#D4F2EE; color:#176B63; }
+.dept-comercial     { background:#DCE5FF; color:#344F9A; }
+.dept-calidad       { background:#DDF2DF; color:#286B3C; }
+.dept-compras       { background:#F1E2D5; color:#795334; }
+.dept-produccion    { background:#F9DDEB; color:#983C69; }
+.dept-direccion     { background:#E3E6EB; color:#454D59; }
+.dept-logistica     { background:#FFF0C9; color:#86610D; }
+.dept-contraloria   { background:#E5EED2; color:#526B2B; }
+.dept-pintura       { background:#FFDED5; color:#A34C36; }
+.dept-contabilidad  { background:#D9ECF8; color:#285F83; }
+.dept-ingenieria    { background:#E9DFFF; color:#67469A; }
+.dept-almacen       { background:#F8EDCB; color:#80621B; }
+.dept-rh            { background:#F9DCEC; color:#963F70; }
+.dept-planeacion    { background:#D6EFF5; color:#286A7B; }
+.dept-mantenimiento { background:#DDEBDD; color:#3D6845; }
+.dept-seguridad     { background:#F8DEDE; color:#963F3F; }
+.dept-vigilancia    { background:#E5E7EB; color:#4B5563; }
+.dept-sistemas      { background:#DFE3FF; color:#414C91; }
+.dept-ventas        { background:#FFE1DC; color:#A34D43; }
+
+.dept-default       { background:#ECEFF3; color:#566171; }
+
+
+/* CONTENEDOR */
+.employee-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    position: relative;
+}
+
+/* BOTON DOCUMENTOS */
+.employee-dropdown {
+    position: relative;
+}
+
+.btn-documentos {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 225px;
+    padding: 9px 12px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #ffffff;
+    color: #334155;
+    cursor: pointer;
+    transition: all .2s ease;
+    text-align: left;
+}
+
+.btn-documentos:hover:not(:disabled) {
+    background: #f5f8fc;
+    border-color: #aebed2;
+    box-shadow: 0 3px 10px rgba(30, 50, 80, .08);
+    transform: translateY(-1px);
+}
+
+.btn-documentos:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+    background: #f3f5f7;
+}
+
+.btn-doc-icon {
+    width: 35px;
+    height: 35px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #eaf1ff;
+    color: #3767b1;
+    font-size: 15px;
+    flex-shrink: 0;
+}
+
+.btn-doc-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1;
+}
+
+.btn-doc-text strong {
+    font-size: 11px;
+    font-weight: 750;
+}
+
+.btn-doc-text small {
+    font-size: 9px;
+    color: #8994a5;
+}
+
+.btn-doc-arrow {
+    font-size: 10px;
+    color: #8491a3;
+    transition: transform .2s ease;
+}
+
+.btn-documentos[aria-expanded="true"] .btn-doc-arrow {
+    transform: rotate(180deg);
+}
+
+/* MENU DESPLEGABLE */
+.employee-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 285px;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid #e5eaf0;
+    border-radius: 11px;
+    box-shadow: 0 12px 30px rgba(15, 23, 42, .14);
+    z-index: 9999;
+}
+
+.employee-dropdown-menu.show {
+    display: block;
+    animation: dropdownEntrada .16s ease-out;
+}
+
+@keyframes dropdownEntrada {
+    from {
+        opacity: 0;
+        transform: translateY(-5px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dropdown-heading {
+    padding: 9px 10px;
+    color: #94a0b0;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: .8px;
+}
+
+.employee-dropdown-menu button {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 11px;
+    padding: 9px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+    transition: background .15s ease;
+}
+
+.employee-dropdown-menu button:hover {
+    background: #f3f6fa;
+}
+
+.employee-dropdown-menu button > span:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+}
+
+.employee-dropdown-menu button strong {
+    font-size: 11px;
+    color: #344054;
+    font-weight: 700;
+}
+
+.employee-dropdown-menu button small {
+    font-size: 9px;
+    color: #929cac;
+}
+
+.dropdown-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 33px;
+    height: 33px;
+    border-radius: 8px;
+    flex-shrink: 0;
+    font-size: 13px;
+}
+
+.icon-blue   { background:#e5efff; color:#3767b1; }
+.icon-purple { background:#eee7ff; color:#7650b5; }
+.icon-green  { background:#e2f5e9; color:#27834b; }
+.icon-orange { background:#fff0df; color:#c47725; }
+.icon-teal   { background:#dcf4f1; color:#18877d; }
+
+.dropdown-separator {
+    height: 1px;
+    margin: 5px 7px;
+    background: #edf0f4;
+}
+
+/* BOTON EDITAR */
+.btn-editar-empleado {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 11px 15px;
+    border: 1px solid #dce3ec;
+    border-radius: 9px;
+    background: #fff;
+    color: #475569;
+    font-size: 11px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: all .2s ease;
+}
+
+.btn-editar-empleado:hover:not([disabled]) {
+    background: #edf3ff;
+    color: #315fa8;
+    border-color: #b9cbea;
+}
+
+.btn-editar-empleado[disabled] {
+    opacity: .4;
+    pointer-events: none;
+}
