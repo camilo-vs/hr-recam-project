@@ -69,7 +69,7 @@ class paginas_controller
 
         include_once('vistas/logeado/header_inicio.php');
         include_once('vistas/logeado/gestionar/solicitud_vacaciones.php');
-        // include_once('vistas/logeado/footer.php');
+        include_once('vistas/logeado/footer_vacaciones.php');
     }
 
     function gestion_empleados()
