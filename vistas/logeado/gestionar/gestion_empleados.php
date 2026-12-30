@@ -1,4 +1,4 @@
-<link href="assets/css/empleados.css?v=11.1" rel="stylesheet">
+<link href="assets/css/empleados.css?v=11.3" rel="stylesheet">
 <script>
     // Etiquetas visuales discretas para los datos clave de la tabla.
     function estadoBadge(value) {
@@ -40,6 +40,7 @@
             scrollbarSize: 14,
             onSelect: function(index, row) {
                 console.log(row);
+                $('#boton_constancia_ch').linkbutton('enable');
                 // Deshabilitar y habilitar botón según el estado
                 if (row.estado !== 'BAJA') {
                     $('#cont_estado').hide();
@@ -89,6 +90,7 @@
             },
             onUnselect: function(index, row) {
                 // Sin empleado seleccionado, las acciones del perfil quedan bloqueadas.
+                $('#boton_constancia_ch').linkbutton('disable');
                 $('#btn_generar_doc').menubutton('disable');
                 $('#editButton').linkbutton('disable');
                 $('#bajaButton').linkbutton('disable');
@@ -772,7 +774,53 @@
         $('#r_fecha_inicio').datebox('clear');
         $('#r_fecha_fin').datebox('clear');
         $('#modal_report').dialog('open'); // Abre la modal
+    }
 
+    function openModalConstancia() {
+
+        const empleado = $('#userTable').datagrid('getSelected');
+
+        if (!empleado) {
+            $.messager.alert(
+                'Empleado requerido',
+                'Selecciona primero un empleado.',
+                'warning'
+            );
+            return;
+        }
+
+        // Limpiar formulario
+        $('#formConstancia')[0].reset();
+
+        // Datos existentes del empleado
+        $('#ch_employee_id').val(empleado.employee_number_id);
+
+        $('#ch_nombre').val(empleado.name || '');
+
+        $('#ch_curp').val(empleado.curp || '');
+
+        $('#ch_num_empleado').val(
+            empleado.employee_number_id || ''
+        );
+
+        $('#ch_puesto').val(empleado.role_name || '');
+
+        $('#ch_area').val(empleado.department || '');
+
+        // Fecha actual de emisión
+        const hoy = new Date();
+        const fechaActual = [
+            hoy.getFullYear(),
+            String(hoy.getMonth() + 1).padStart(2, '0'),
+            String(hoy.getDate()).padStart(2, '0')
+        ].join('-');
+
+        $('#formConstancia [name="fecha_evaluacion"]').val(fechaActual);
+
+        // Abrir modal
+        $('#modal_constancia')
+            .dialog('open')
+            .dialog('center');
     }
 
     function generarReporte() {
@@ -1438,11 +1486,14 @@
             </thead>
         </table>
         <div id="toolbar">
-            <?php if ($_SESSION['user_type'] != 3): ?>
+            <?php if ($_SESSION['user_type'] != 3 && $_SESSION['user_type'] != 4): ?>
                 <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-add" plain="true" onclick="newUser()">Nuevo empleado</a>
                 <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-remove" plain="true" onclick="cambiarEstado()" id="bajaButton" disabled>Cambiar estado</a>
             <?php endif; ?>
             <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-print" plain="true" onclick="openModalReport()">Generar reporte</a>
+            <?php if ($_SESSION['user_type'] == 4): ?>
+                <a id="boton_constancia_ch" href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-print" plain="true" disabled="true" onclick="openModalConstancia()()">CONSTANCIA DE COMPETENCIAS O DE HABILIDADES LABORALES</a>
+            <?php endif; ?>
         </div>
     </section>
 
@@ -1453,7 +1504,7 @@
                     <h4>Información del empleado</h4>
                     <p>Datos personales e información de su relación laboral.</p>
                 </div>
-                <?php if ($_SESSION['user_type'] != 3): ?>
+                <?php if ($_SESSION['user_type'] != 3 && $_SESSION['user_type'] != 4): ?>
                     <div class="employee-actions">
                         <a href="javascript:void(0)" class="easyui-menubutton" id="btn_generar_doc"
                             data-options="menu:'#menuGenerar'" iconCls="icon-print" disabled="true">Generar documentos</a>
@@ -1913,4 +1964,632 @@
         onclick="generarExpedientePDF()">Generar</a>
     <a href="javascript:void(0)" class="easyui-linkbutton" iconCls="icon-cancel"
         onclick="$('#expedienteDialog').dialog('close')">Cancelar</a>
+</div>
+
+
+<!-- MODAL: CONSTANCIA DE COMPETENCIAS -->
+
+<!-- =====================================================
+     MODAL: CONSTANCIA DE COMPETENCIAS Y HABILIDADES
+====================================================== -->
+
+<div id="modal_constancia"
+     class="easyui-dialog"
+     title="Constancia de Competencias o de Habilidades Laborales"
+     style="width:900px;height:720px;padding:0;"
+     data-options="
+        closed:true,
+        modal:true,
+        collapsible:false,
+        minimizable:false,
+        maximizable:true,
+        resizable:true,
+        buttons:'#constancia-buttons'
+     ">
+
+    <form id="formConstancia">
+
+        <input type="hidden" id="ch_employee_id" name="employee_id">
+
+        <div class="ch-modal-content">
+
+            <!-- ==========================================
+                 01. DATOS DE LA EMPRESA
+            =========================================== -->
+            <section class="ch-module ch-empresa">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-building"></i>
+                    </div>
+                    <div>
+                        <h5>01. Datos de la empresa</h5>
+                        <small>Información del centro de trabajo</small>
+                    </div>
+                    <span class="ch-module-number">01</span>
+                </div>
+
+                <div class="ch-module-body">
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Razón social *</label>
+                            <input type="text"
+                                   name="razon_social"
+                                   class="form-control"
+                                   value="RECAM LASER INTERNATIONAL, S.A. DE C.V."
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">RFC de la empresa *</label>
+                            <input type="text"
+                                   name="rfc_empresa"
+                                   class="form-control"
+                                   maxlength="13"
+                                   placeholder="RFC de la empresa"
+                                   required>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Domicilio del centro de trabajo *</label>
+                            <input type="text"
+                                   name="domicilio_empresa"
+                                   class="form-control"
+                                   value="Av. de las Misiones No. 8, Parque Industrial Bernardo Quintana, El Marqués, Querétaro."
+                                   required>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 02. DATOS DE LA PERSONA TRABAJADORA
+            =========================================== -->
+            <section class="ch-module ch-trabajador">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-person-vcard"></i>
+                    </div>
+                    <div>
+                        <h5>02. Datos de la persona trabajadora</h5>
+                        <small>Información personal y laboral del empleado</small>
+                    </div>
+                    <span class="ch-module-number">02</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <div class="ch-info-note mb-3">
+                        <i class="bi bi-info-circle"></i>
+                        Los datos se obtienen automáticamente del directorio de empleados.
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-8">
+                            <label class="form-label">Nombre completo *</label>
+                            <input type="text"
+                                   id="ch_nombre"
+                                   name="nombre"
+                                   class="form-control"
+                                   readonly
+                                   required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Número de empleado *</label>
+                            <input type="text"
+                                   id="ch_num_empleado"
+                                   name="numero_empleado"
+                                   class="form-control"
+                                   readonly
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">CURP *</label>
+                            <input type="text"
+                                   id="ch_curp"
+                                   name="curp"
+                                   class="form-control"
+                                   readonly
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Puesto / Ocupación específica *</label>
+                            <input type="text"
+                                   id="ch_puesto"
+                                   name="puesto"
+                                   class="form-control"
+                                   readonly
+                                   required>
+                        </div>
+
+                        <div class="col-md-12">
+                            <label class="form-label">Área / Departamento</label>
+                            <input type="text"
+                                   id="ch_area"
+                                   name="area"
+                                   class="form-control"
+                                   readonly>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 03. DATOS DE LA CAPACITACIÓN
+            =========================================== -->
+            <section class="ch-module ch-capacitacion">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-mortarboard"></i>
+                    </div>
+                    <div>
+                        <h5>03. Datos de la capacitación</h5>
+                        <small>Información del curso y competencias adquiridas</small>
+                    </div>
+                    <span class="ch-module-number">03</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-8">
+                            <label class="form-label">Nombre del curso *</label>
+                            <input type="text"
+                                   name="nombre_curso"
+                                   class="form-control"
+                                   placeholder="Nombre de la capacitación"
+                                   required>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label class="form-label">Duración total (horas) *</label>
+                            <input type="number"
+                                   name="duracion"
+                                   class="form-control"
+                                   min="0.5"
+                                   step="0.5"
+                                   placeholder="Ej. 8"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de inicio *</label>
+                            <input type="date"
+                                   name="fecha_inicio"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de término *</label>
+                            <input type="date"
+                                   name="fecha_fin"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Modalidad *</label>
+                            <select name="modalidad"
+                                    class="form-select"
+                                    required>
+                                <option value="">Seleccionar modalidad</option>
+                                <option value="Presencial">Presencial</option>
+                                <option value="En línea">En línea</option>
+                                <option value="Mixta">Mixta</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Área temática *</label>
+                            <input type="text"
+                                   name="area_tematica"
+                                   class="form-control"
+                                   placeholder="Ej. Seguridad industrial"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Lugar de capacitación *</label>
+                            <input type="text"
+                                   name="lugar"
+                                   class="form-control"
+                                   placeholder="Lugar donde se impartió"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo de evaluación *</label>
+                            <select name="tipo_evaluacion"
+                                    class="form-select"
+                                    required>
+                                <option value="">Seleccionar</option>
+                                <option value="Examen teórico">Examen teórico</option>
+                                <option value="Evaluación práctica">Evaluación práctica</option>
+                                <option value="Lista de cotejo">Lista de cotejo</option>
+                                <option value="Observación directa">Observación directa</option>
+                                <option value="Otro">Otro</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Objetivo / Competencia adquirida *</label>
+                            <textarea name="objetivo"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Describe el objetivo y las competencias que adquirió el trabajador..."
+                                      required></textarea>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Temario / Contenidos abordados *</label>
+                            <textarea name="temario"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Describe los temas abordados durante la capacitación..."
+                                      required></textarea>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 04. RESULTADOS DE APROVECHAMIENTO
+            =========================================== -->
+            <section class="ch-module ch-resultados">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-clipboard-check"></i>
+                    </div>
+                    <div>
+                        <h5>04. Resultados de aprovechamiento</h5>
+                        <small>Evaluación y acreditación de competencias</small>
+                    </div>
+                    <span class="ch-module-number">04</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Tipo de evaluación realizada *</label>
+                            <select name="evaluacion_realizada"
+                                    class="form-select"
+                                    required>
+                                <option value="">Seleccionar</option>
+                                <option value="Teórica">Teórica</option>
+                                <option value="Práctica">Práctica</option>
+                                <option value="Teórica y práctica">Teórica y práctica</option>
+                            </select>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de evaluación *</label>
+                            <input type="date"
+                                   name="fecha_evaluacion"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Calificación obtenida *</label>
+                            <input type="text"
+                                   name="calificacion"
+                                   class="form-control"
+                                   placeholder="Ej. 95/100 o 95%"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Resultado *</label>
+                            <select name="resultado"
+                                    class="form-select"
+                                    required>
+                                <option value="">Seleccionar resultado</option>
+                                <option value="ACREDITÓ">ACREDITÓ</option>
+                                <option value="NO ACREDITÓ">NO ACREDITÓ</option>
+                            </select>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label">Observaciones de la evaluación</label>
+                            <textarea name="observaciones_evaluacion"
+                                      class="form-control"
+                                      rows="2"
+                                      placeholder="Observaciones adicionales..."></textarea>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 05. AGENTE CAPACITADOR INTERNO
+            =========================================== -->
+            <section class="ch-module ch-instructor">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-person-workspace"></i>
+                    </div>
+                    <div>
+                        <h5>05. Agente capacitador interno</h5>
+                        <small>Datos de la persona responsable de impartir la capacitación</small>
+                    </div>
+                    <span class="ch-module-number">05</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Nombre completo *</label>
+                            <input type="text"
+                                   name="instructor"
+                                   class="form-control"
+                                   placeholder="Nombre del instructor"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Puesto *</label>
+                            <input type="text"
+                                   name="puesto_instructor"
+                                   class="form-control"
+                                   placeholder="Puesto del instructor"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Empresa *</label>
+                            <input type="text"
+                                   name="empresa_instructor"
+                                   class="form-control"
+                                   value="RECAM LASER INTERNATIONAL, S.A. DE C.V."
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Área / Departamento *</label>
+                            <input type="text"
+                                   name="area_instructor"
+                                   class="form-control"
+                                   placeholder="Área del instructor"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Experiencia / Competencia relacionada</label>
+                            <textarea name="experiencia_instructor"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Experiencia relacionada con la capacitación..."></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Documento soporte</label>
+                            <textarea name="documento_soporte"
+                                      class="form-control"
+                                      rows="3"
+                                      placeholder="Documentos que acreditan la competencia..."></textarea>
+                        </div>
+
+                    </div>
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 06. VALIDACIÓN Y FIRMAS
+            =========================================== -->
+            <section class="ch-module ch-firmas">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-pen"></i>
+                    </div>
+                    <div>
+                        <h5>06. Validación y firmas</h5>
+                        <small>Responsables de validar y autorizar la constancia</small>
+                    </div>
+                    <span class="ch-module-number">06</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label class="form-label">Responsable de capacitación *</label>
+                            <input type="text"
+                                   name="responsable_capacitacion"
+                                   class="form-control"
+                                   placeholder="Nombre completo"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Puesto del responsable *</label>
+                            <input type="text"
+                                   name="puesto_responsable"
+                                   class="form-control"
+                                   placeholder="Puesto"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Representante de la empresa *</label>
+                            <input type="text"
+                                   name="representante_empresa"
+                                   class="form-control"
+                                   placeholder="Nombre completo"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Puesto del representante *</label>
+                            <input type="text"
+                                   name="puesto_representante"
+                                   class="form-control"
+                                   placeholder="Puesto"
+                                   required>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Representante de los trabajadores</label>
+                            <input type="text"
+                                   name="representante_trabajadores"
+                                   class="form-control"
+                                   placeholder="Nombre completo">
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label">Fecha de emisión *</label>
+                            <input type="date"
+                                   name="fecha_emision"
+                                   class="form-control"
+                                   required>
+                        </div>
+
+                    </div>
+
+                    <div class="ch-info-note mt-3">
+                        <i class="bi bi-info-circle"></i>
+                        Los responsables aquí registrados deberán validar el documento mediante las firmas correspondientes.
+                    </div>
+
+                </div>
+            </section>
+
+
+            <!-- ==========================================
+                 07. CONTROL DOCUMENTAL INTERNO
+            =========================================== -->
+            <section class="ch-module ch-documentos">
+
+                <div class="ch-module-header">
+                    <div class="ch-module-icon">
+                        <i class="bi bi-folder-check"></i>
+                    </div>
+                    <div>
+                        <h5>07. Control documental interno</h5>
+                        <small>Documentación que respalda la capacitación</small>
+                    </div>
+                    <span class="ch-module-number">07</span>
+                </div>
+
+                <div class="ch-module-body">
+
+                    <p class="ch-document-description">
+                        Indica qué documentos se encuentran disponibles como evidencia de la capacitación.
+                    </p>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <div class="ch-document-item">
+                                <i class="bi bi-people"></i>
+                                <div>
+                                    <strong>Lista de asistencia</strong>
+                                    <small>Registro de participantes</small>
+                                </div>
+                                <select name="lista_asistencia"
+                                        class="form-select">
+                                    <option value="Anexa">Anexa</option>
+                                    <option value="No aplica">No aplica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="ch-document-item">
+                                <i class="bi bi-clipboard-data"></i>
+                                <div>
+                                    <strong>Evaluación</strong>
+                                    <small>Resultados de evaluación</small>
+                                </div>
+                                <select name="evaluacion_anexa"
+                                        class="form-select">
+                                    <option value="Anexa">Anexa</option>
+                                    <option value="No aplica">No aplica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="ch-document-item">
+                                <i class="bi bi-journal-text"></i>
+                                <div>
+                                    <strong>Material / Temario</strong>
+                                    <small>Contenido de capacitación</small>
+                                </div>
+                                <select name="material_temario"
+                                        class="form-select">
+                                    <option value="Anexo">Anexo</option>
+                                    <option value="No aplica">No aplica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="ch-document-item">
+                                <i class="bi bi-camera"></i>
+                                <div>
+                                    <strong>Evidencia práctica / fotográfica</strong>
+                                    <small>Registro de actividades</small>
+                                </div>
+                                <select name="evidencia"
+                                        class="form-select">
+                                    <option value="Anexa">Anexa</option>
+                                    <option value="No aplica">No aplica</option>
+                                </select>
+                            </div>
+                        </div>
+
+                    </div>
+
+                </div>
+            </section>
+        </div>
+    </form>
+</div>
+
+
+<!-- ==========================================
+     BOTONES DEL MODAL
+=========================================== -->
+<div id="constancia-buttons" class="ch-dialog-footer">
+
+    <button type="button"
+            class="btn btn-warning fw-semibold"
+            onclick="generarConstancia()">
+        <i class="bi bi-file-earmark-pdf"></i>
+        Generar constancia
+    </button>
+
+    <button type="button"
+            class="btn btn-outline-danger"
+            onclick="$('#modal_constancia').dialog('close')">
+        <i class="bi bi-x-circle"></i>
+        Cancelar
+    </button>
+
 </div>

@@ -1487,3 +1487,304 @@
     opacity: .4;
     pointer-events: none;
 }
+
+/* =========================================
+   MODAL CONSTANCIA
+========================================= */
+.ch-modal-content {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+/* TARJETAS */
+
+.ch-module {
+    background: #fff;
+    border: 1px solid #e7eaf0;
+    border-radius: 11px;
+    overflow: hidden;
+    box-shadow: 0 2px 5px rgba(30,41,59,.025);
+}
+
+.ch-module-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(0,0,0,.035);
+}
+
+.ch-module-header h5 {
+    margin: 0;
+    color: #253246;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.ch-module-header small {
+    display: block;
+    color: #758093;
+    font-size: 11px;
+    margin-top: 3px;
+}
+
+.ch-module-icon {
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 10px;
+    font-size: 19px;
+}
+
+.ch-module-number {
+    margin-left: auto;
+    font-size: 17px;
+    font-weight: 800;
+    opacity: .22;
+    color: #344054;
+}
+
+.ch-module-body {
+    padding: 17px;
+}
+
+/* PALETA PASTEL */
+
+.ch-empresa .ch-module-header {
+    background: #EAF1FF;
+}
+
+.ch-empresa .ch-module-icon {
+    background: #D5E2FC;
+    color: #4267A5;
+}
+
+.ch-trabajador .ch-module-header {
+    background: #EAF7EF;
+}
+
+.ch-trabajador .ch-module-icon {
+    background: #D5EEDC;
+    color: #38845A;
+}
+
+.ch-capacitacion .ch-module-header {
+    background: #FFF4DF;
+}
+
+.ch-capacitacion .ch-module-icon {
+    background: #FCE9BE;
+    color: #A87820;
+}
+
+.ch-resultados .ch-module-header {
+    background: #F4EDFF;
+}
+
+.ch-resultados .ch-module-icon {
+    background: #E8DAFC;
+    color: #8057A8;
+}
+
+.ch-instructor .ch-module-header {
+    background: #E8F7F8;
+}
+
+.ch-instructor .ch-module-icon {
+    background: #D2EEF0;
+    color: #34838A;
+}
+
+.ch-firmas .ch-module-header {
+    background: #FCEEF0;
+}
+
+.ch-firmas .ch-module-icon {
+    background: #F7DDE2;
+    color: #AD5D6A;
+}
+
+.ch-documentos .ch-module-header {
+    background: #F0F2F5;
+}
+
+.ch-documentos .ch-module-icon {
+    background: #E0E5EB;
+    color: #596779;
+}
+
+/* CAMPOS */
+
+.ch-module-body .form-label {
+    color: #465367;
+    font-size: 12px;
+    font-weight: 600;
+    margin-bottom: 6px;
+}
+
+.ch-module-body .form-control,
+.ch-module-body .form-select {
+    border: 1px solid #dfe4eb;
+    border-radius: 8px;
+    min-height: 39px;
+    font-size: 13px;
+    color: #344054;
+    box-shadow: none;
+}
+
+.ch-module-body textarea.form-control {
+    min-height: 85px;
+    resize: vertical;
+}
+
+.ch-module-body .form-control:focus,
+.ch-module-body .form-select:focus {
+    border-color: #e6bd18;
+    box-shadow: 0 0 0 3px rgba(255,208,0,.12);
+}
+
+.ch-module-body input[readonly] {
+    background: #f1f4f7;
+    color: #667085;
+    cursor: default;
+}
+
+/* NOTA INFORMATIVA */
+
+.ch-info-note {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 10px 12px;
+    background: #f0f5fc;
+    border: 1px solid #dce8f7;
+    border-radius: 8px;
+    color: #536b89;
+    font-size: 12px;
+}
+
+/* CONTROL DOCUMENTAL */
+
+.ch-document-description {
+    color: #758093;
+    font-size: 12px;
+    margin-bottom: 15px;
+}
+
+.ch-document-item {
+    display: grid;
+    grid-template-columns: 30px 1fr 115px;
+    align-items: center;
+    gap: 9px;
+    padding: 11px;
+    background: #fafbfc;
+    border: 1px solid #e9edf1;
+    border-radius: 9px;
+    min-height: 68px;
+}
+
+.ch-document-item > i {
+    font-size: 20px;
+    color: #758398;
+}
+
+.ch-document-item strong {
+    display: block;
+    font-size: 12px;
+    color: #344054;
+}
+
+.ch-document-item small {
+    display: block;
+    font-size: 10px;
+    color: #9299a5;
+    margin-top: 3px;
+}
+
+.ch-document-item .form-select {
+    font-size: 11px;
+    min-height: 35px;
+    padding: 5px 20px 5px 7px;
+}
+
+/* AVISO FINAL */
+
+.ch-final-notice {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    padding: 14px;
+    background: #fff9e8;
+    border: 1px solid #f5e7b6;
+    border-radius: 9px;
+    color: #856b25;
+}
+
+.ch-final-notice > i {
+    font-size: 22px;
+}
+
+.ch-final-notice strong {
+    font-size: 13px;
+}
+
+.ch-final-notice p {
+    margin: 4px 0 0;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+/* FOOTER */
+
+.ch-dialog-footer {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 9px;
+    padding: 11px 15px;
+    background: #f8fafc;
+}
+
+.ch-dialog-footer .btn {
+    font-size: 12px;
+    border-radius: 8px;
+    padding: 9px 14px;
+}
+
+/* RESPONSIVE */
+
+@media(max-width: 600px) {
+
+    .ch-module-body {
+        padding: 12px;
+    }
+
+    .ch-module-header {
+        padding: 10px;
+    }
+
+    .ch-module-number {
+        display: none;
+    }
+
+    .ch-document-item {
+        grid-template-columns: 25px 1fr;
+    }
+
+    .ch-document-item .form-select {
+        grid-column: 1 / -1;
+        width: 100%;
+    }
+
+    .ch-dialog-footer {
+        flex-wrap: wrap;
+    }
+
+    .ch-dialog-footer .btn {
+        flex: 1;
+    }
+}

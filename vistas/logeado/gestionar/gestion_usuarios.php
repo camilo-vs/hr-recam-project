@@ -437,6 +437,7 @@
                                 <option value="1">ADMINISTRADOR</option>
                                 <option value="2">RECURSOS HUMANOS</option>
                                 <option value="3">CONTABILIDAD</option>
+                                <option value="4">SEGURIDAD Y HIGIENE</option>
                             </select>
                         </div>
                         <div class="form-group py-3">
