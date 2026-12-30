@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../base_de_datos/conexion.php';
